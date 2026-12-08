@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logos/hmy-logo.png', 'logos/obramax-logo.jpg'],
+      includeAssets: ['logos/hmy-logo.png', 'logos/hmy-logo-white.png', 'logos/obramax-logo.jpg'],
       manifest: {
         name: 'Inventário Obramax - HMY',
         short_name: 'Inv. Obramax',

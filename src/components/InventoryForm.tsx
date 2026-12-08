@@ -10,7 +10,7 @@ import type {
 } from '../types/inventory';
 import { getAvailableOptions, getFamilies, lookupCatalogItems } from '../services/catalogEngine';
 import { generateNextPalletId } from '../services/palletId';
-import { savePhoto, saveRecord } from '../services/storage';
+import { savePhoto, getPhoto, saveRecord } from '../services/storage';
 import { compressImage } from '../utils/imageCompression';
 
 interface InventoryFormProps {
@@ -71,18 +71,49 @@ function resolveAutoSelectedFilter(
   return current;
 }
 
+interface FormDraft {
+  familySearch: string;
+  filter: CatalogFilter;
+  colorMode: ColorMode;
+  customColor: string;
+  selectedItemId: string | null;
+  quantity: string;
+}
+
+function getDraftKey(operator: OperatorName): string {
+  return `obramax-form-draft-${operator}`;
+}
+
+function getDraftPhotoKey(operator: OperatorName): string {
+  return `__draft__-${operator}`;
+}
+
+function loadDraft(operator: OperatorName): FormDraft | null {
+  try {
+    const raw = localStorage.getItem(getDraftKey(operator));
+    if (!raw) return null;
+    return JSON.parse(raw) as FormDraft;
+  } catch {
+    return null;
+  }
+}
+
 export function InventoryForm({
   operator,
   catalog,
   records,
   onRecordSaved,
 }: InventoryFormProps) {
-  const [familySearch, setFamilySearch] = useState('');
-  const [filter, setFilter] = useState<CatalogFilter>(EMPTY_FILTER);
-  const [colorMode, setColorMode] = useState<ColorMode>('laranja');
-  const [customColor, setCustomColor] = useState('');
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState('');
+  const initialDraft = useMemo(() => loadDraft(operator), [operator]);
+
+  const [familySearch, setFamilySearch] = useState(initialDraft?.familySearch ?? '');
+  const [filter, setFilter] = useState<CatalogFilter>(initialDraft?.filter ?? EMPTY_FILTER);
+  const [colorMode, setColorMode] = useState<ColorMode>(initialDraft?.colorMode ?? 'laranja');
+  const [customColor, setCustomColor] = useState(initialDraft?.customColor ?? '');
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(
+    initialDraft?.selectedItemId ?? null,
+  );
+  const [quantity, setQuantity] = useState(initialDraft?.quantity ?? '');
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
@@ -91,6 +122,41 @@ export function InventoryForm({
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const draft: FormDraft = {
+        familySearch,
+        filter,
+        colorMode,
+        customColor,
+        selectedItemId,
+        quantity,
+      };
+      localStorage.setItem(getDraftKey(operator), JSON.stringify(draft));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [operator, familySearch, filter, colorMode, customColor, selectedItemId, quantity]);
+
+  useEffect(() => {
+    if (!initialDraft) return;
+    let cancelled = false;
+    getPhoto(getDraftPhotoKey(operator))
+      .then((blob) => {
+        if (!cancelled && blob && blob.size > 0) {
+          setPhotoBlob(blob);
+          setPhotoPreviewUrl(URL.createObjectURL(blob));
+        }
+      })
+      .catch(() => {
+        // Ignore IndexedDB draft read failure
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [operator, initialDraft]);
 
   useEffect(() => {
     return () => {
@@ -103,9 +169,14 @@ export function InventoryForm({
   const allFamilies = useMemo(() => getFamilies(catalog), [catalog]);
 
   const filteredFamilies = useMemo(() => {
-    const q = familySearch.trim().toLowerCase();
+    const normalizeSearch = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const q = normalizeSearch(familySearch.trim());
     if (!q) return allFamilies;
-    return allFamilies.filter((f) => f.toLowerCase().includes(q));
+    return allFamilies.filter((f) => normalizeSearch(f).includes(q));
   }, [allFamilies, familySearch]);
 
   const availableOptions = useMemo(() => {
@@ -191,12 +262,19 @@ export function InventoryForm({
     setErrorMsg(null);
     setCompressingPhoto(true);
     try {
-      const compressed = await compressImage(file);
+      let processed: Blob;
+      try {
+        processed = await compressImage(file);
+      } catch {
+        // Fallback to raw file if browser canvas fails on a mobile device
+        processed = file;
+      }
       if (photoPreviewUrl) {
         URL.revokeObjectURL(photoPreviewUrl);
       }
-      setPhotoBlob(compressed);
-      setPhotoPreviewUrl(URL.createObjectURL(compressed));
+      setPhotoBlob(processed);
+      setPhotoPreviewUrl(URL.createObjectURL(processed));
+      void savePhoto(getDraftPhotoKey(operator), processed).catch(() => {});
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Erro ao processar a foto.',
@@ -214,6 +292,9 @@ export function InventoryForm({
     setPhotoPreviewUrl(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+    if (galleryInputRef.current) {
+      galleryInputRef.current.value = '';
     }
   }
 
@@ -284,6 +365,11 @@ export function InventoryForm({
       setSelectedItemId(null);
       setQuantity('');
       handleRetakePhoto();
+      try {
+        localStorage.removeItem(getDraftKey(operator));
+      } catch {
+        // Ignore storage errors
+      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Erro ao salvar o registro.',
@@ -325,12 +411,47 @@ export function InventoryForm({
           <input
             type="search"
             value={familySearch}
-            onChange={(e) => setFamilySearch(e.target.value)}
-            placeholder="Buscar família..."
+            onChange={(e) => {
+              setFamilySearch(e.target.value);
+              if (filter.Familia && e.target.value.trim() !== filter.Familia) {
+                setFilter(EMPTY_FILTER);
+              }
+            }}
+            placeholder="Buscar família... (ex: ref)"
             aria-label="Buscar família"
             className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 text-sm focus:border-[#002855] focus:bg-white focus:outline-none"
           />
         </div>
+        {familySearch.trim().length > 0 && familySearch.trim() !== filter.Familia && (
+          <div
+            role="listbox"
+            aria-label="Sugestões de família"
+            className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-1.5 space-y-1"
+          >
+            {filteredFamilies.length === 0 ? (
+              <p className="px-3 py-2 text-xs text-slate-500">
+                Nenhuma família encontrada para &quot;{familySearch.trim()}&quot;.
+              </p>
+            ) : (
+              filteredFamilies.map((family) => (
+                <button
+                  key={family}
+                  type="button"
+                  role="option"
+                  aria-selected={filter.Familia === family}
+                  onClick={() => {
+                    handleFamilyChange(family);
+                    setFamilySearch('');
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg bg-white px-3 py-2.5 text-left text-sm font-semibold text-slate-800 shadow-2xs transition active:bg-orange-50 hover:border-[#F37021] hover:bg-orange-50"
+                >
+                  <span>{family}</span>
+                  <span className="text-xs font-bold text-[#F37021]">Selecionar</span>
+                </button>
+              ))
+            )}
+          </div>
+        )}
         <div>
           <label
             htmlFor="familia-select"
@@ -599,6 +720,26 @@ export function InventoryForm({
             onChange={handlePhotoChange}
             className={photoPreviewUrl ? 'sr-only' : 'block w-full text-sm text-slate-600 file:mr-3 file:min-h-[44px] file:rounded-xl file:border-0 file:bg-[#002855] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white'}
           />
+
+          {!photoPreviewUrl && (
+            <div className="mt-2">
+              <input
+                ref={galleryInputRef}
+                id="pallet-gallery-input"
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="sr-only"
+              />
+              <button
+                type="button"
+                onClick={() => galleryInputRef.current?.click()}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Escolher foto da galeria
+              </button>
+            </div>
+          )}
 
           {compressingPhoto && (
             <p className="mt-2 text-xs font-medium text-slate-500">

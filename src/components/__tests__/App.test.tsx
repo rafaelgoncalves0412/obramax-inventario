@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import { App } from '../../App';
 import { DEFAULT_DB_NAME } from '../../services/storage';
 import * as imageCompression from '../../utils/imageCompression';
@@ -17,6 +17,7 @@ function deleteDatabase(): Promise<void> {
 
 describe('Obramax Inventário App integration', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await deleteDatabase();
     URL.createObjectURL = vi.fn(() => 'blob:mock-preview-url');
     URL.revokeObjectURL = vi.fn();
@@ -64,19 +65,19 @@ describe('Obramax Inventário App integration', () => {
     render(<App />);
 
     const toggleBtn = await screen.findByRole('button', { name: /Alternar tema/i });
-    const hmyLogo = screen.getByAltText(/HMY/i);
+    const hmyLogo = screen.getByAltText(/HMY/i) as HTMLImageElement;
     expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(hmyLogo.className).not.toContain('invert');
+    expect(hmyLogo.src).toContain('hmy-logo.png');
 
     fireEvent.click(toggleBtn);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('obramax-theme')).toBe('dark');
-    expect(hmyLogo.className).toContain('invert');
+    expect(hmyLogo.src).toContain('hmy-logo-white.png');
 
     fireEvent.click(toggleBtn);
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('obramax-theme')).toBe('light');
-    expect(hmyLogo.className).not.toContain('invert');
+    expect(hmyLogo.src).toContain('hmy-logo.png');
   });
 
   it('completes inventory registration, displays record, and supports revision with history', async () => {
@@ -84,7 +85,15 @@ describe('Obramax Inventário App integration', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
 
-    // Step 1: Select Familia = Exp. Gerais
+    // Step 1: Search "ref" and click filtered suggestion "Reforço Palete"
+    const searchInput = await screen.findByLabelText(/Buscar família/i);
+    fireEvent.change(searchInput, { target: { value: 'ref' } });
+    const listbox = await screen.findByRole('listbox', { name: /Sugestões de família/i });
+    const suggestion = within(listbox).getByRole('option', { name: /Reforço Palete/i });
+    expect(suggestion).toBeInTheDocument();
+    fireEvent.click(suggestion);
+
+    // Then switch to Exp. Gerais via select
     const familySelect = await screen.findByLabelText(/^Família$/i);
     fireEvent.change(familySelect, { target: { value: 'Exp. Gerais' } });
 

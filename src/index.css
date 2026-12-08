@@ -33,6 +33,18 @@
   }
 }
 
+html:not(.dark),
+html:not(.dark) body {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.dark,
+html.dark body {
+  background-color: #002855 !important;
+  color: #ffffff !important;
+}
+
 html.dark .bg-white {
   background-color: #001d3d;
 }

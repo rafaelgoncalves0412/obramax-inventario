@@ -23,11 +23,11 @@ export function Header({
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 items-center py-0.5">
             <img
-              src={`${import.meta.env.BASE_URL}logos/hmy-logo.png`}
-              alt="HMY"
-              className={`h-7 w-auto max-w-[130px] object-contain transition sm:h-9 sm:max-w-[160px] ${
-                theme === 'dark' ? 'brightness-0 invert' : ''
+              src={`${import.meta.env.BASE_URL}logos/${
+                theme === 'dark' ? 'hmy-logo-white.png' : 'hmy-logo.png'
               }`}
+              alt="HMY"
+              className="h-7 w-auto max-w-[130px] object-contain transition sm:h-9 sm:max-w-[160px]"
             />
           </div>
 

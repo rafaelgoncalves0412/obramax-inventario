@@ -1,6 +1,7 @@
 /**
  * Compresses an image File by resizing it so its longest edge is at most `maxDimension`
  * and encoding it as a JPEG Blob with the specified quality.
+ * Falls back gracefully if createImageBitmap or canvas compression fails on mobile devices.
  */
 export async function compressImage(
   file: File,
@@ -8,21 +9,48 @@ export async function compressImage(
   quality = 0.75,
 ): Promise<Blob> {
   if (typeof createImageBitmap === 'function') {
-    const bitmap = await createImageBitmap(file);
+    let bitmap: ImageBitmap | null = null;
     try {
-      return await renderToJpegBlob(bitmap, bitmap.width, bitmap.height, maxDimension, quality);
-    } finally {
-      bitmap.close?.();
+      bitmap = await createImageBitmap(file);
+    } catch {
+      bitmap = null;
+    }
+    if (bitmap) {
+      try {
+        return await renderToJpegBlob(
+          bitmap,
+          bitmap.width,
+          bitmap.height,
+          maxDimension,
+          quality,
+        );
+      } finally {
+        bitmap.close?.();
+      }
     }
   }
 
+  return await compressViaImageElement(file, maxDimension, quality);
+}
+
+function compressViaImageElement(
+  file: File,
+  maxDimension: number,
+  quality: number,
+): Promise<Blob> {
   return new Promise<Blob>((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
 
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
-      renderToJpegBlob(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxDimension, quality)
+      renderToJpegBlob(
+        img,
+        img.naturalWidth || img.width,
+        img.naturalHeight || img.height,
+        maxDimension,
+        quality,
+      )
         .then(resolve)
         .catch(reject);
     };
