@@ -8,7 +8,10 @@ import {
   getCatalog,
   getAllRecords,
   getAllPhotos,
+  saveRecord,
+  savePhoto,
 } from './services/storage';
+import { isCloudConfigured, syncWithCloud } from './services/cloudSyncService';
 import { Header, type ThemeMode } from './components/Header';
 import { OperatorSelect } from './components/OperatorSelect';
 import { InventoryForm } from './components/InventoryForm';
@@ -35,6 +38,8 @@ export function App() {
   const [catalog, setCatalog] = useState<CatalogItem[]>(DEFAULT_CATALOG);
   const [records, setRecords] = useState<InventoryRecord[]>([]);
   const [photos, setPhotos] = useState<Map<string, Blob>>(() => new Map());
+  const [cloudStatus, setCloudStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [cloudMessage, setCloudMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
@@ -57,12 +62,40 @@ export function App() {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   }
 
+  async function runCloudSync(
+    currentRecords: InventoryRecord[],
+    currentPhotos: Map<string, Blob>,
+  ) {
+    if (!isCloudConfigured()) return;
+    setCloudStatus('syncing');
+    setCloudMessage(null);
+    try {
+      const result = await syncWithCloud(
+        currentRecords,
+        currentPhotos,
+        saveRecord,
+        savePhoto,
+      );
+      setRecords(result.mergedRecords);
+      setPhotos(result.mergedPhotos);
+      setCloudStatus('synced');
+      setCloudMessage(
+        `Nuvem sincronizada (${result.mergedRecords.length} registros).`,
+      );
+    } catch (err) {
+      setCloudStatus('error');
+      setCloudMessage(
+        err instanceof Error ? err.message : 'Erro ao sincronizar com a nuvem.',
+      );
+    }
+  }
+
   useEffect(() => {
     let cancelled = false;
 
     async function loadInitialData() {
       try {
-        const [savedOperator, loadedCatalog, loadedRecords, loadedPhotos] =
+        const [savedOperator, loadedCatalog, loadedRecords, rawPhotos] =
           await Promise.all([
             getActiveOperator(),
             getCatalog(DEFAULT_CATALOG),
@@ -70,11 +103,23 @@ export function App() {
             getAllPhotos(),
           ]);
 
+        // Exclude temporary draft photos from active in-memory Map
+        const loadedPhotos = new Map<string, Blob>();
+        for (const [key, blob] of rawPhotos.entries()) {
+          if (!key.startsWith('__draft__-')) {
+            loadedPhotos.set(key, blob);
+          }
+        }
+
         if (cancelled) return;
         setOperator(savedOperator);
         setCatalog(loadedCatalog);
         setRecords(loadedRecords);
         setPhotos(loadedPhotos);
+
+        if (isCloudConfigured()) {
+          void runCloudSync(loadedRecords, loadedPhotos);
+        }
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -99,28 +144,28 @@ export function App() {
   }
 
   function handleRecordSaved(newRecord: InventoryRecord, photoBlob: Blob) {
-    setRecords((prev) => [...prev, newRecord]);
-    setPhotos((prev) => {
-      const next = new Map(prev);
-      next.set(newRecord.photoId, photoBlob);
-      return next;
-    });
+    const nextRecords = [...records, newRecord];
+    const nextPhotos = new Map(photos);
+    nextPhotos.set(newRecord.photoId, photoBlob);
+    setRecords(nextRecords);
+    setPhotos(nextPhotos);
+    void runCloudSync(nextRecords, nextPhotos);
   }
 
   function handleRecordUpdated(
     updatedRecord: InventoryRecord,
     newPhoto?: { id: string; blob: Blob },
   ) {
-    setRecords((prev) =>
-      prev.map((r) => (r.palletId === updatedRecord.palletId ? updatedRecord : r)),
+    const nextRecords = records.map((r) =>
+      r.palletId === updatedRecord.palletId ? updatedRecord : r,
     );
+    const nextPhotos = new Map(photos);
     if (newPhoto) {
-      setPhotos((prev) => {
-        const next = new Map(prev);
-        next.set(newPhoto.id, newPhoto.blob);
-        return next;
-      });
+      nextPhotos.set(newPhoto.id, newPhoto.blob);
     }
+    setRecords(nextRecords);
+    setPhotos(nextPhotos);
+    void runCloudSync(nextRecords, nextPhotos);
   }
 
   function handleRecordsMerged(
@@ -221,6 +266,9 @@ export function App() {
                 records={records}
                 photos={photos}
                 catalogCount={catalog.length}
+                cloudStatus={cloudStatus}
+                cloudMessage={cloudMessage}
+                onSyncCloud={() => runCloudSync(records, photos)}
                 onRecordsMerged={handleRecordsMerged}
                 onCatalogUpdated={setCatalog}
               />

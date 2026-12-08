@@ -36,7 +36,10 @@ describe('compressImage', () => {
     const result = await compressImage(inputFile, 1200, 0.75);
 
     expect(result).toBe(expectedBlob);
-    expect(createImageBitmapMock).toHaveBeenCalledWith(inputFile);
+    expect(createImageBitmapMock).toHaveBeenCalledWith(inputFile, {
+      resizeWidth: 1200,
+      resizeQuality: 'medium',
+    });
     expect(getContextSpy).toHaveBeenCalledWith('2d');
     expect(drawImageMock).toHaveBeenCalledWith(
       expect.objectContaining({ width: 2400, height: 1200 }),

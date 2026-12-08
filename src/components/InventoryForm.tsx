@@ -10,8 +10,9 @@ import type {
 } from '../types/inventory';
 import { getAvailableOptions, getFamilies, lookupCatalogItems } from '../services/catalogEngine';
 import { generateNextPalletId } from '../services/palletId';
-import { savePhoto, getPhoto, saveRecord } from '../services/storage';
+import { savePhoto, getPhoto, deletePhoto, saveRecord } from '../services/storage';
 import { compressImage } from '../utils/imageCompression';
+import { CameraModal } from './CameraModal';
 
 interface InventoryFormProps {
   operator: OperatorName;
@@ -117,6 +118,7 @@ export function InventoryForm({
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
@@ -290,12 +292,24 @@ export function InventoryForm({
     }
     setPhotoBlob(null);
     setPhotoPreviewUrl(null);
+    void deletePhoto(getDraftPhotoKey(operator)).catch(() => {});
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
     if (galleryInputRef.current) {
       galleryInputRef.current.value = '';
     }
+  }
+
+  function handleCameraCapture(blob: Blob) {
+    setCameraOpen(false);
+    setErrorMsg(null);
+    if (photoPreviewUrl) {
+      URL.revokeObjectURL(photoPreviewUrl);
+    }
+    setPhotoBlob(blob);
+    setPhotoPreviewUrl(URL.createObjectURL(blob));
+    void savePhoto(getDraftPhotoKey(operator), blob).catch(() => {});
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -711,35 +725,59 @@ export function InventoryForm({
             Foto do Palete/Volume
           </label>
 
-          <input
-            ref={fileInputRef}
-            id="pallet-photo-input"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handlePhotoChange}
-            className={photoPreviewUrl ? 'sr-only' : 'block w-full text-sm text-slate-600 file:mr-3 file:min-h-[44px] file:rounded-xl file:border-0 file:bg-[#002855] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white'}
-          />
-
           {!photoPreviewUrl && (
-            <div className="mt-2">
-              <input
-                ref={galleryInputRef}
-                id="pallet-gallery-input"
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="sr-only"
-              />
+            <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => galleryInputRef.current?.click()}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                onClick={() => setCameraOpen(true)}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#002855] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition active:scale-[0.99] hover:bg-[#001d3d]"
               >
-                Escolher foto da galeria
+                <Camera className="h-5 w-5" />
+                <span>Abrir Câmera do App (Recomendado)</span>
               </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  id="pallet-photo-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="sr-only"
+                />
+                <input
+                  ref={galleryInputRef}
+                  id="pallet-gallery-input"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handlePhotoChange}
+                  className="sr-only"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Escolher da Galeria
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Câmera do Celular
+                </button>
+              </div>
             </div>
           )}
+
+          <CameraModal
+            open={cameraOpen}
+            onClose={() => setCameraOpen(false)}
+            onCapture={handleCameraCapture}
+            onFallbackToFile={() => fileInputRef.current?.click()}
+          />
 
           {compressingPhoto && (
             <p className="mt-2 text-xs font-medium text-slate-500">

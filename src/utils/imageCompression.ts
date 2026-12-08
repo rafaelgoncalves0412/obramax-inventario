@@ -5,15 +5,22 @@
  */
 export async function compressImage(
   file: File,
-  maxDimension = 1200,
-  quality = 0.75,
+  maxDimension = 800,
+  quality = 0.65,
 ): Promise<Blob> {
   if (typeof createImageBitmap === 'function') {
     let bitmap: ImageBitmap | null = null;
     try {
-      bitmap = await createImageBitmap(file);
+      bitmap = await createImageBitmap(file, {
+        resizeWidth: maxDimension,
+        resizeQuality: 'medium',
+      });
     } catch {
-      bitmap = null;
+      try {
+        bitmap = await createImageBitmap(file);
+      } catch {
+        bitmap = null;
+      }
     }
     if (bitmap) {
       try {

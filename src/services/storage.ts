@@ -133,6 +133,13 @@ export async function getPhoto(
   return withDB(dbName, (db) => db.get('photos', photoId));
 }
 
+export async function deletePhoto(
+  photoId: string,
+  dbName: string = DEFAULT_DB_NAME
+): Promise<void> {
+  await withDB(dbName, (db) => db.delete('photos', photoId));
+}
+
 export async function getAllPhotos(
   dbName: string = DEFAULT_DB_NAME
 ): Promise<Map<string, Blob>> {
