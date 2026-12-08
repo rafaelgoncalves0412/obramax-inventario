@@ -39,6 +39,13 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute(
+        'content',
+        theme === 'dark' ? 'dark' : 'only light',
+      );
+    }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -125,7 +132,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900 pb-20 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900 pb-20 dark:bg-[#002855] dark:text-white">
       <Header
         operator={operator}
         onSwitchOperator={handleSwitchOperator}
@@ -134,7 +141,7 @@ export function App() {
       />
 
       {loading ? (
-        <main className="mx-auto w-full max-w-3xl px-3 py-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400 sm:px-4">
+        <main className="mx-auto w-full max-w-3xl px-3 py-12 text-center text-sm font-medium text-slate-500 dark:text-blue-200 sm:px-4">
           Carregando inventário...
         </main>
       ) : !operator ? (
@@ -145,7 +152,7 @@ export function App() {
         <>
           <nav
             aria-label="Navegação principal"
-            className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="border-b border-slate-200 bg-white dark:border-[#1e4976] dark:bg-[#001d3d]"
           >
             <div className="mx-auto grid w-full max-w-3xl grid-cols-3">
               <button

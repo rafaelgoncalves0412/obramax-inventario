@@ -64,15 +64,19 @@ describe('Obramax Inventário App integration', () => {
     render(<App />);
 
     const toggleBtn = await screen.findByRole('button', { name: /Alternar tema/i });
+    const hmyLogo = screen.getByAltText(/HMY/i);
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(hmyLogo.className).not.toContain('invert');
 
     fireEvent.click(toggleBtn);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('obramax-theme')).toBe('dark');
+    expect(hmyLogo.className).toContain('invert');
 
     fireEvent.click(toggleBtn);
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('obramax-theme')).toBe('light');
+    expect(hmyLogo.className).not.toContain('invert');
   });
 
   it('completes inventory registration, displays record, and supports revision with history', async () => {

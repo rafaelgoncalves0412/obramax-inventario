@@ -3,50 +3,63 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: only light;
+    background-color: #ffffff;
     -webkit-tap-highlight-color: transparent;
   }
 
   html.dark {
     color-scheme: dark;
+    background-color: #002855;
   }
 
   body {
-    @apply bg-white text-slate-900 antialiased overflow-x-hidden dark:bg-slate-950 dark:text-slate-100;
+    background-color: #ffffff;
+    color: #0f172a;
+    @apply antialiased overflow-x-hidden;
+  }
+
+  html.dark body {
+    background-color: #002855;
+    color: #ffffff;
   }
 
   html.dark input,
   html.dark select,
   html.dark textarea {
-    background-color: #1e293b;
-    color: #f1f5f9;
-    border-color: #475569;
+    background-color: #00336b;
+    color: #ffffff;
+    border-color: #25578d;
   }
 }
 
 html.dark .bg-white {
-  background-color: #0f172a;
+  background-color: #001d3d;
 }
 
 html.dark .bg-slate-50 {
-  background-color: #1e293b;
+  background-color: #002855;
 }
 
 html.dark .border-slate-200,
 html.dark .border-slate-300 {
-  border-color: #334155;
+  border-color: #1e4976;
 }
 
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-  color: #f1f5f9;
+  color: #ffffff;
 }
 
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 html.dark .text-slate-500 {
-  color: #94a3b8;
+  color: #93c5fd;
+}
+
+html.dark .text-\[\#002855\] {
+  color: #ffffff;
 }
