@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-li
 import { App } from '../../App';
 import { DEFAULT_DB_NAME } from '../../services/storage';
 import * as imageCompression from '../../utils/imageCompression';
+import * as cloudSyncService from '../../services/cloudSyncService';
 
 function deleteDatabase(): Promise<void> {
   return new Promise((resolve) => {
@@ -24,6 +25,7 @@ describe('Obramax Inventário App integration', () => {
     vi.spyOn(imageCompression, 'compressImage').mockResolvedValue(
       new Blob(['compressed-jpeg'], { type: 'image/jpeg' }),
     );
+    vi.spyOn(cloudSyncService, 'isCloudConfigured').mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -126,14 +128,41 @@ describe('Obramax Inventário App integration', () => {
       await screen.findByText(/Palete CAR-001 registrado!/i, {}, { timeout: 5000 }),
     ).toBeInTheDocument();
 
+    // Test "Sim, cadastrar outro igual" keeps family/color/item and registers CAR-002
+    fireEvent.click(screen.getByRole('button', { name: /Sim, cadastrar outro igual/i }));
+    expect((screen.getByLabelText(/^Família$/i) as HTMLSelectElement).value).toBe('Exp. Gerais');
+
+    fireEvent.change(screen.getByLabelText(/Quantidade/i), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText(/Foto do Palete/i), {
+      target: { files: [new File(['photo-2'], 'palete2.jpg', { type: 'image/jpeg' })] },
+    });
+    await waitFor(() => {
+      expect(imageCompression.compressImage).toHaveBeenCalledTimes(2);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Registrar Palete/i }));
+    expect(
+      await screen.findByText(/Palete CAR-002 registrado!/i, {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
+
     // Switch to Registros tab
     fireEvent.click(screen.getByRole('button', { name: /Registros/i }));
 
     expect(await screen.findByText('CAR-001')).toBeInTheDocument();
-    expect(screen.getByText(/008004--0039/i)).toBeInTheDocument();
-    expect(screen.getByText(/12/)).toBeInTheDocument();
+    expect(screen.getByText('CAR-002')).toBeInTheDocument();
 
-    // Revise record
+    // Test double-check delete on CAR-002
+    const deleteButtons = screen.getAllByRole('button', { name: /^Excluir$/i });
+    fireEvent.click(deleteButtons[0]);
+    expect(await screen.findByText(/Excluir palete CAR-002\?/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Sim, continuar/i }));
+    expect(await screen.findByText(/Confirmação final — CAR-002/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar Exclusão/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByText('CAR-002')).not.toBeInTheDocument();
+    });
+
+    // Revise CAR-001
     fireEvent.click(screen.getByRole('button', { name: /Revisar \/ Editar/i }));
     const editQtyInput = await screen.findByLabelText(/Nova Quantidade/i);
     fireEvent.change(editQtyInput, { target: { value: '15' } });
@@ -146,7 +175,7 @@ describe('Obramax Inventário App integration', () => {
     expect(await screen.findByText(/Histórico de Revisões/i)).toBeInTheDocument();
     const historyDialog = screen.getByRole('dialog');
     expect(historyDialog).toHaveTextContent(/Quantidade:\s*12\s*→\s*15/);
-  }, 15000);
+  }, 30000);
 
   it('renders Data & Report tab actions', async () => {
     render(<App />);

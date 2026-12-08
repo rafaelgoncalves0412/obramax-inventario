@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Pencil, History, X, PackageCheck } from 'lucide-react';
+import { Search, Pencil, History, X, PackageCheck, Trash2, AlertTriangle } from 'lucide-react';
 import type {
   ColorMode,
   ColorSelection,
@@ -15,6 +15,7 @@ interface RecordsListProps {
   records: InventoryRecord[];
   photos: Map<string, Blob>;
   onRecordUpdated: (record: InventoryRecord, newPhoto?: { id: string; blob: Blob }) => void;
+  onRecordDeleted?: (record: InventoryRecord) => Promise<void> | void;
 }
 
 export function RecordsList({
@@ -22,10 +23,14 @@ export function RecordsList({
   records,
   photos,
   onRecordUpdated,
+  onRecordDeleted,
 }: RecordsListProps) {
   const [search, setSearch] = useState('');
   const [editingRecord, setEditingRecord] = useState<InventoryRecord | null>(null);
   const [historyRecord, setHistoryRecord] = useState<InventoryRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<InventoryRecord | null>(null);
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
+  const [deleting, setDeleting] = useState(false);
 
   // Edit modal state
   const [editQty, setEditQty] = useState('');
@@ -230,7 +235,20 @@ export function RecordsList({
                   </div>
                 </div>
 
-                <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
+                <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+                  {onRecordDeleted && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteTarget(record);
+                        setDeleteStep(1);
+                      }}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Excluir
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => openEditModal(record)}
@@ -414,6 +432,78 @@ export function RecordsList({
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Exclusão com Double Check */}
+      {deleteTarget && onRecordDeleted && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Excluir ${deleteTarget.palletId}`}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-4 sm:items-center"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold text-slate-900">
+                  {deleteStep === 1
+                    ? `Excluir palete ${deleteTarget.palletId}?`
+                    : `Confirmação final — ${deleteTarget.palletId}`}
+                </h3>
+                <p className="mt-1 text-xs text-slate-600">
+                  {deleteStep === 1
+                    ? `${deleteTarget.ref_Articulo} • ${deleteTarget.ref_Descripcion} (Qtd: ${deleteTarget.quantity}). Deseja continuar com a exclusão?`
+                    : 'Esta ação removerá o palete do inventário e dos relatórios finais. Tem certeza absoluta que deseja excluir?'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteStep(1);
+                }}
+                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+
+              {deleteStep === 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setDeleteStep(2)}
+                  className="min-h-[44px] flex-1 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700"
+                >
+                  Sim, continuar
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={async () => {
+                    setDeleting(true);
+                    try {
+                      await onRecordDeleted(deleteTarget);
+                      setDeleteTarget(null);
+                      setDeleteStep(1);
+                    } finally {
+                      setDeleting(false);
+                    }
+                  }}
+                  className="min-h-[44px] flex-1 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-60"
+                >
+                  {deleting ? 'Excluindo...' : 'Confirmar Exclusão'}
+                </button>
+              )}
             </div>
           </div>
         </div>

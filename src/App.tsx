@@ -10,6 +10,7 @@ import {
   getAllPhotos,
   saveRecord,
   savePhoto,
+  deletePhoto,
 } from './services/storage';
 import { isCloudConfigured, syncWithCloud } from './services/cloudSyncService';
 import { Header, type ThemeMode } from './components/Header';
@@ -168,6 +169,29 @@ export function App() {
     void runCloudSync(nextRecords, nextPhotos);
   }
 
+  async function handleRecordDeleted(record: InventoryRecord) {
+    if (!operator) return;
+    const deletedRecord: InventoryRecord = {
+      ...record,
+      deleted: true,
+      updatedAt: new Date().toISOString(),
+      updatedBy: operator,
+      revisionCount: record.revisionCount + 1,
+    };
+    const nextRecords = records.map((r) =>
+      r.palletId === record.palletId ? deletedRecord : r,
+    );
+    const nextPhotos = new Map(photos);
+    nextPhotos.delete(record.photoId);
+
+    setRecords(nextRecords);
+    setPhotos(nextPhotos);
+
+    await saveRecord(deletedRecord);
+    await deletePhoto(record.photoId).catch(() => {});
+    void runCloudSync(nextRecords, nextPhotos);
+  }
+
   function handleRecordsMerged(
     merged: InventoryRecord[],
     updatedPhotos: Map<string, Blob>,
@@ -175,6 +199,8 @@ export function App() {
     setRecords(merged);
     setPhotos(updatedPhotos);
   }
+
+  const activeRecords = records.filter((r) => !r.deleted);
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900 pb-20 dark:bg-[#002855] dark:text-white">
@@ -223,7 +249,7 @@ export function App() {
                 }`}
               >
                 <ListChecks className="h-4 w-4 shrink-0" />
-                <span className="truncate">Registros ({records.length})</span>
+                <span className="truncate">Registros ({activeRecords.length})</span>
               </button>
 
               <button
@@ -254,16 +280,17 @@ export function App() {
             {activeTab === 'registros' && (
               <RecordsList
                 operator={operator}
-                records={records}
+                records={activeRecords}
                 photos={photos}
                 onRecordUpdated={handleRecordUpdated}
+                onRecordDeleted={handleRecordDeleted}
               />
             )}
 
             {activeTab === 'dados' && (
               <DataAndReportTab
                 operator={operator}
-                records={records}
+                records={activeRecords}
                 photos={photos}
                 catalogCount={catalog.length}
                 cloudStatus={cloudStatus}

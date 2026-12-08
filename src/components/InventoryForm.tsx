@@ -122,6 +122,7 @@ export function InventoryForm({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+  const [repeatPromptPalletId, setRepeatPromptPalletId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
@@ -372,18 +373,9 @@ export function InventoryForm({
       onRecordSaved(newRecord, photoBlob);
 
       setSuccessBanner(`Palete ${palletId} registrado!`);
-      setFamilySearch('');
-      setFilter(EMPTY_FILTER);
-      setColorMode('laranja');
-      setCustomColor('');
-      setSelectedItemId(null);
+      setRepeatPromptPalletId(palletId);
       setQuantity('');
       handleRetakePhoto();
-      try {
-        localStorage.removeItem(getDraftKey(operator));
-      } catch {
-        // Ignore storage errors
-      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Erro ao salvar o registro.',
@@ -393,15 +385,65 @@ export function InventoryForm({
     }
   }
 
+  function handleContinueSameFamily() {
+    setRepeatPromptPalletId(null);
+    setSuccessBanner(null);
+    setErrorMsg(null);
+  }
+
+  function handleResetForNewProduct() {
+    setRepeatPromptPalletId(null);
+    setSuccessBanner(null);
+    setErrorMsg(null);
+    setFamilySearch('');
+    setFilter(EMPTY_FILTER);
+    setColorMode('laranja');
+    setCustomColor('');
+    setSelectedItemId(null);
+    setQuantity('');
+    handleRetakePhoto();
+    try {
+      localStorage.removeItem(getDraftKey(operator));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {successBanner && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900 shadow-xs"
+          className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-emerald-900 shadow-xs"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-          <span className="font-semibold">{successBanner}</span>
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <span className="font-bold">{successBanner}</span>
+          </div>
+
+          {repeatPromptPalletId && (
+            <div className="space-y-2 border-t border-emerald-200 pt-2.5">
+              <p className="text-xs font-semibold text-emerald-800">
+                Tem mais algum palete dessa mesma família ({filter.Familia}) para cadastrar?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleContinueSameFamily}
+                  className="min-h-[40px] flex-1 rounded-xl bg-[#F37021] px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#dc6118]"
+                >
+                  Sim, cadastrar outro igual
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetForNewProduct}
+                  className="min-h-[40px] flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                >
+                  Não, novo produto
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

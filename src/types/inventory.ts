@@ -68,6 +68,7 @@ export interface InventoryRecord {
   updatedBy: OperatorName;
   revisionCount: number;
   revisionLog: RevisionLogEntry[];
+  deleted?: boolean;
 }
 
 export interface TransferManifest {
