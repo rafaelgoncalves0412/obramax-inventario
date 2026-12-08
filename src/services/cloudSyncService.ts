@@ -31,6 +31,11 @@ const CLOUD_KEY_KEY = 'obramax-supabase-anon-key';
 const TABLE_NAME = 'inventory_records';
 const BUCKET_NAME = 'pallet-photos';
 
+const DEFAULT_CLOUD_CONFIG: CloudConfig = {
+  url: 'https://avrvhmwndzadxaksrmlb.supabase.co',
+  anonKey: 'sb_publishable_YWYazLWx248-uGL5V7pMVg_JBYCvCcd',
+};
+
 export function normalizeSupabaseUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim();
   if (!trimmed) return '';
@@ -62,7 +67,7 @@ export function getCloudConfig(): CloudConfig | null {
     // Ignore storage access errors
   }
 
-  return null;
+  return DEFAULT_CLOUD_CONFIG;
 }
 
 export function saveCloudConfig(config: CloudConfig | null): void {
