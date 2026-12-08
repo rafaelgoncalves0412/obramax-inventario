@@ -161,7 +161,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Suporte  trava p/ longarina Mont. 800mm",
     "Familia": "Montante",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -701,7 +701,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa Base 1000 Contraventamento Parcial ESP",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1000",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -749,7 +749,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Travessa 30x15x697mm (800)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -761,7 +761,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15x697mm (800)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -773,7 +773,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Travessa 30x15 (1000)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1000",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -785,7 +785,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15 (1000)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1000",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -797,7 +797,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Diagonal 30x15 (800)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -809,7 +809,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15 (800)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -821,7 +821,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Diagonal 30x15 (1000)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1000",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -833,7 +833,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15 (1000)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1000",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -844,8 +844,8 @@
     "ref_Articulo": "008252--1187",
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15 (1200)",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Travessa",
+    "Largura": "1200",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -857,7 +857,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15 (1200)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1200",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -869,7 +869,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Travessa 30x15 (600)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "600",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -881,7 +881,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15 (600)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "600",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -893,7 +893,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Diagonal 30x15 (600)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "600",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -905,7 +905,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15 (600)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "600",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1025,7 +1025,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Travessa 30x15 (1070)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1070",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1037,7 +1037,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15 (1070)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1070",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1085,9 +1085,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 80x1200 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "80",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1200",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1097,9 +1097,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 80x1400 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "80",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1400",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1109,9 +1109,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 80x1500 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "80",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1121,9 +1121,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80mm) 80x1600mm sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "80",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1600",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1133,9 +1133,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 80x2500 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "80",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "2500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1144,10 +1144,10 @@
     "ref_Articulo": "008252--2410",
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x1200 sem ABA",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Colunas",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1200",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1157,9 +1157,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x1500 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1169,9 +1169,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x1600 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "1600",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1180,10 +1180,10 @@
     "ref_Articulo": "008252--2454",
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x5600 sem ABA",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Colunas",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "5600",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1265,7 +1265,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 30x15x1,25x297mm (400)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "400",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1276,8 +1276,8 @@
     "ref_Articulo": "008252--3188",
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15x730,5mm (400)",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Diagonal",
+    "Largura": "730",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1312,10 +1312,10 @@
     "ref_Articulo": "008252--3245",
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x4300 sem ABA",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Colunas",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "4300",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1349,9 +1349,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (1,80) 110x700 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "700",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1360,8 +1360,8 @@
     "ref_Articulo": "008252--3484",
     "col_Color": "0009",
     "ref_Descripcion": "Diagonal 30x15x1006mm (1000) ESP H700",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Diagonal",
+    "Largura": "1006",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1373,7 +1373,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Diagonal 30x15x1169,7mm (1070)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1169",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1385,7 +1385,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal 30x15x1169,7mm (1070)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1169",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -1420,10 +1420,10 @@
     "ref_Articulo": "008252--3617",
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x2800 sem ABA",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Colunas",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "2800",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1432,10 +1432,10 @@
     "ref_Articulo": "008252--3619",
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x3000 sem ABA",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Colunas",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "3000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1445,9 +1445,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x4000 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "4000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1457,9 +1457,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x5400 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "5400",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1469,9 +1469,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x5400 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "5400",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1481,9 +1481,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x6000 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "6000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1493,9 +1493,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x6000 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "6000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1505,9 +1505,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Coluna Benf. Premium (2,25) 110x7000 sem ABA",
     "Familia": "Colunas",
-    "Largura": "NA",
+    "Largura": "110",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "7000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1732,10 +1732,10 @@
     "ref_Articulo": "008329--0048",
     "col_Color": "0009",
     "ref_Descripcion": "Separador Longarina c/ rasgo 1000x55mm",
-    "Familia": "Sep. Cesto",
+    "Familia": "Sep. Longarina",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1000",
+    "Altura": "55",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1986,8 +1986,8 @@
     "ref_Descripcion": "Separador Cesto Palete 1000x500mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1000",
+    "Altura": "500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -1998,8 +1998,8 @@
     "ref_Descripcion": "Separador Cesto Palete 1000x350mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1000",
+    "Altura": "350",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2141,9 +2141,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 125x1000x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2153,9 +2153,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 125x800x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "800",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2165,9 +2165,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 125x600x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "600",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2405,9 +2405,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 90x1000x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2417,9 +2417,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 90x800x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "800",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2429,9 +2429,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 90x600x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "600",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2441,9 +2441,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 90x1200x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "1200",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2513,9 +2513,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 125x1200x24mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "1200",
+    "Altura": "24",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2633,9 +2633,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Liso100x295x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "100",
+    "Profundidade": "295",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2692,10 +2692,10 @@
     "ref_Articulo": "008329--0279",
     "col_Color": "0009",
     "ref_Descripcion": "Separador Longarina c/ rasgo 800x55mm",
-    "Familia": "Sep. Cesto",
+    "Familia": "Sep. Longarina",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "55",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2704,10 +2704,10 @@
     "ref_Articulo": "008329--0279",
     "col_Color": "0017",
     "ref_Descripcion": "Separador Longarina c/ rasgo 800x55mm",
-    "Familia": "Sep. Cesto",
+    "Familia": "Sep. Longarina",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "55",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -2716,10 +2716,10 @@
     "ref_Articulo": "008329--0280",
     "col_Color": "0009",
     "ref_Descripcion": "Separador Longarina c/ rasgo 600x55mm",
-    "Familia": "Sep. Cesto",
+    "Familia": "Sep. Longarina",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "55",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3173,9 +3173,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Met Esq 1150x1000x22 Perf Exp ferramentas",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "1150",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3234,8 +3234,8 @@
     "ref_Descripcion": "Separador Cesto Longarina 600x300mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "300",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3281,9 +3281,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "GICT- Montante 1000x1600mm C110 s/ ABA sapata 4,75",
     "Familia": "Montante",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "110",
+    "Profundidade": "1000",
+    "Altura": "1600",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3438,8 +3438,8 @@
     "ref_Descripcion": "Separador Cesto Palete 800x500mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3462,8 +3462,8 @@
     "ref_Descripcion": "Separador Cesto Palete 800x350mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "350",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3474,8 +3474,8 @@
     "ref_Descripcion": "Separador Cesto Palete 600x500mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "500",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3510,8 +3510,8 @@
     "ref_Descripcion": "Separador Cesto Palete 600x350mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "350",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3665,9 +3665,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Liso 75x295x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "75",
+    "Profundidade": "295",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3773,9 +3773,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Met Dir 1150x1000x22 Perf Exp ferramentas",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "1150",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3785,9 +3785,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Met Central 1150x1000x22 Perf Exp ferramenta",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "1150",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3809,9 +3809,9 @@
     "col_Color": "0009",
     "ref_Descripcion": "Espacador de Coluna 100x100mm c/Furo Ø",
     "Familia": "Montante",
-    "Largura": "NA",
+    "Largura": "100",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "100",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -3832,8 +3832,8 @@
     "ref_Articulo": "008329--0690",
     "col_Color": "0017",
     "ref_Descripcion": "Travessa 400 (montante expositor de ceramica)",
-    "Familia": "Montante",
-    "Largura": "NA",
+    "Familia": "Travessa",
+    "Largura": "400",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -4181,7 +4181,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa Esp 30x15x767 (870)",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "870",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -4193,7 +4193,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Diagonal Esp 30x15x1045 (870)",
     "Familia": "Diagonal",
-    "Largura": "NA",
+    "Largura": "1045",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -4399,7 +4399,7 @@
     "Familia": "Montante",
     "Largura": "NA",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "3000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -4937,9 +4937,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Plano metalico especial lateral 800x115x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "800",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -4949,9 +4949,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano metalico especial lateral 800x115x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "800",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -4961,9 +4961,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Plano metalico especial central 800x115x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "800",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -4973,9 +4973,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano metalico especial central 800x115x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "800",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5021,9 +5021,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano metalico esp. lateral 800x115x22mm mod. 3500",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "800",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5093,9 +5093,9 @@
     "col_Color": "623",
     "ref_Descripcion": "Plano Metalico Perfurado 123x1105x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "123",
+    "Profundidade": "1105",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5129,9 +5129,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perf Long Movel 125x1000x22 Real653",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5141,9 +5141,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perf. Long Movel 90x1000x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "1000",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5153,9 +5153,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perf Long Movel 125x600x22 Real 276",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "600",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5165,9 +5165,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perf. Long Movel 90x600x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "600",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5621,7 +5621,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa em tubo p/ Exp Folha Porta 4740x40x20mm",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "4740",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -5682,8 +5682,8 @@
     "ref_Descripcion": "Divisoria Cesto 600x1000mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "1000",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5777,9 +5777,9 @@
     "col_Color": "623",
     "ref_Descripcion": "Plano Metalico Perfurado 128x505x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "128",
+    "Profundidade": "505",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -5789,9 +5789,9 @@
     "col_Color": "623",
     "ref_Descripcion": "Plano Metalico Perfurado 141x505x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "141",
+    "Profundidade": "505",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -6129,7 +6129,7 @@
     "Profundidade": "1000",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-513",
@@ -6141,7 +6141,7 @@
     "Profundidade": "1000",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-514",
@@ -6153,7 +6153,7 @@
     "Profundidade": "1000",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-515",
@@ -6749,9 +6749,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 125x1070x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "1070",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -6761,9 +6761,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perfurado 90x1070x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "90",
+    "Profundidade": "1070",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -6789,7 +6789,7 @@
     "Profundidade": "1000",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-568",
@@ -6801,7 +6801,7 @@
     "Profundidade": "1000",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-569",
@@ -6813,7 +6813,7 @@
     "Profundidade": "1000",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-570",
@@ -6825,7 +6825,7 @@
     "Profundidade": "600",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-571",
@@ -6837,7 +6837,7 @@
     "Profundidade": "600",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-572",
@@ -6849,7 +6849,7 @@
     "Profundidade": "600",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-573",
@@ -6861,7 +6861,7 @@
     "Profundidade": "800",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-574",
@@ -6873,7 +6873,7 @@
     "Profundidade": "800",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-575",
@@ -6885,7 +6885,7 @@
     "Profundidade": "800",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-576",
@@ -6897,7 +6897,7 @@
     "Profundidade": "800",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-577",
@@ -6909,7 +6909,7 @@
     "Profundidade": "800",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-578",
@@ -6921,7 +6921,7 @@
     "Profundidade": "800",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-579",
@@ -6933,7 +6933,7 @@
     "Profundidade": "600",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-580",
@@ -6945,7 +6945,7 @@
     "Profundidade": "600",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-581",
@@ -6957,7 +6957,7 @@
     "Profundidade": "600",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-582",
@@ -6969,7 +6969,7 @@
     "Profundidade": "1000",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-583",
@@ -7026,8 +7026,8 @@
     "ref_Descripcion": "Separador Cesto Drive 1070x350mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1070",
+    "Altura": "350",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -7253,7 +7253,7 @@
     "col_Color": "0017",
     "ref_Descripcion": "Travessa Base 800 Contraventamento Parcial ESP",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "800",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -7348,10 +7348,10 @@
     "ref_Articulo": "008329--3378",
     "col_Color": "0017",
     "ref_Descripcion": "Separador Longarina c/ rasgo 1200x55mm",
-    "Familia": "Sep. Cesto",
+    "Familia": "Sep. Longarina",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1200",
+    "Altura": "55",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -7433,9 +7433,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Plano Metalico Liso 125x800x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "800",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -7517,7 +7517,7 @@
     "col_Color": "0009",
     "ref_Descripcion": "Travessa Reforço p/ Placas de Madeira 1070mm",
     "Familia": "Travessa",
-    "Largura": "NA",
+    "Largura": "1070",
     "Profundidade": "NA",
     "Altura": "NA",
     "Tipo": "NA",
@@ -7605,7 +7605,7 @@
     "Profundidade": "300",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-636",
@@ -7725,7 +7725,7 @@
     "Profundidade": "600",
     "Altura": "350",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-646",
@@ -8093,9 +8093,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano Metalico Perf Long Movel 125x1070x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "125",
+    "Profundidade": "1070",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8181,7 +8181,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-684",
@@ -8193,7 +8193,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-685",
@@ -8205,7 +8205,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-686",
@@ -8214,8 +8214,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 1070x250mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "1070",
+    "Altura": "250",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8229,7 +8229,7 @@
     "Profundidade": "800",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-688",
@@ -8241,7 +8241,7 @@
     "Profundidade": "800",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-689",
@@ -8253,7 +8253,7 @@
     "Profundidade": "800",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-690",
@@ -8262,8 +8262,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 800x250mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "250",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8289,7 +8289,7 @@
     "Profundidade": "600",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-693",
@@ -8301,7 +8301,7 @@
     "Profundidade": "600",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-694",
@@ -8313,7 +8313,7 @@
     "Profundidade": "600",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-695",
@@ -8322,8 +8322,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 600x250mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "250",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8337,7 +8337,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-697",
@@ -8349,7 +8349,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-698",
@@ -8361,7 +8361,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-699",
@@ -8373,7 +8373,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-700",
@@ -8382,8 +8382,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 400x250mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "400",
+    "Altura": "250",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8397,7 +8397,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-702",
@@ -8409,7 +8409,7 @@
     "Profundidade": "800",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-703",
@@ -8421,7 +8421,7 @@
     "Profundidade": "800",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-704",
@@ -8433,7 +8433,7 @@
     "Profundidade": "800",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-705",
@@ -8442,8 +8442,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 800x300mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "300",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8457,7 +8457,7 @@
     "Profundidade": "600",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-707",
@@ -8469,7 +8469,7 @@
     "Profundidade": "600",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-708",
@@ -8481,7 +8481,7 @@
     "Profundidade": "600",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-709",
@@ -8490,8 +8490,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 600x300mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "300",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8565,7 +8565,7 @@
     "Profundidade": "800",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-716",
@@ -8577,7 +8577,7 @@
     "Profundidade": "800",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-717",
@@ -8589,7 +8589,7 @@
     "Profundidade": "800",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-718",
@@ -8598,8 +8598,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 800x220mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "800",
+    "Altura": "220",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8613,7 +8613,7 @@
     "Profundidade": "600",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-720",
@@ -8625,7 +8625,7 @@
     "Profundidade": "600",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-721",
@@ -8637,7 +8637,7 @@
     "Profundidade": "600",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-722",
@@ -8646,8 +8646,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 600x220mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "600",
+    "Altura": "220",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8661,7 +8661,7 @@
     "Profundidade": "450",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-724",
@@ -8673,7 +8673,7 @@
     "Profundidade": "450",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-725",
@@ -8685,7 +8685,7 @@
     "Profundidade": "450",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-726",
@@ -8694,8 +8694,8 @@
     "ref_Descripcion": "Separador p/ Cesto Longarina 450x220mm",
     "Familia": "Sep. Cesto",
     "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Profundidade": "450",
+    "Altura": "220",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -8709,7 +8709,7 @@
     "Profundidade": "600",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-728",
@@ -8757,7 +8757,7 @@
     "Profundidade": "450",
     "Altura": "220",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-732",
@@ -8973,7 +8973,7 @@
     "Profundidade": "800",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-750",
@@ -8985,7 +8985,7 @@
     "Profundidade": "800",
     "Altura": "500",
     "Tipo": "Palete",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-751",
@@ -8993,9 +8993,9 @@
     "col_Color": "623",
     "ref_Descripcion": "Plano Metalico Perfurado 124x905x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "124",
+    "Profundidade": "905",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -9139,7 +9139,7 @@
     "Familia": "Montante",
     "Largura": "NA",
     "Profundidade": "NA",
-    "Altura": "NA",
+    "Altura": "5400",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -9449,9 +9449,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano metalico Especial lateral 1070x115x22",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "1070",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -9461,9 +9461,9 @@
     "col_Color": "0153",
     "ref_Descripcion": "Plano metalico Especial central 1070x115x22",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "1070",
+    "Profundidade": "115",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -10329,7 +10329,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-863",
@@ -10353,7 +10353,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-865",
@@ -10365,7 +10365,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-866",
@@ -10437,7 +10437,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-872",
@@ -10517,9 +10517,9 @@
     "col_Color": "0017",
     "ref_Descripcion": "Plano Metalico Liso 132x800x22mm",
     "Familia": "Plano Metalico",
-    "Largura": "NA",
-    "Profundidade": "NA",
-    "Altura": "NA",
+    "Largura": "132",
+    "Profundidade": "800",
+    "Altura": "22",
     "Tipo": "NA",
     "Posicao": "NA"
   },
@@ -10713,7 +10713,7 @@
     "Profundidade": "1070",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-895",
@@ -10725,7 +10725,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-896",
@@ -10737,7 +10737,7 @@
     "Profundidade": "400",
     "Altura": "250",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-897",
@@ -10821,7 +10821,7 @@
     "Profundidade": "1070",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Esquerda"
   },
   {
     "id": "row-904",
@@ -10833,7 +10833,7 @@
     "Profundidade": "1070",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Base"
   },
   {
     "id": "row-905",
@@ -10845,7 +10845,7 @@
     "Profundidade": "1070",
     "Altura": "300",
     "Tipo": "Longarina",
-    "Posicao": "NA"
+    "Posicao": "Lateral Direita"
   },
   {
     "id": "row-906",
