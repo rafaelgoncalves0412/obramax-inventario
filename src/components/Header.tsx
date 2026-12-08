@@ -11,13 +11,13 @@ export function Header({ operator, onSwitchOperator }: HeaderProps) {
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2.5">
         <div className="flex items-center gap-3">
           <img
-            src="/logos/hmy-logo.png"
+            src={`${import.meta.env.BASE_URL}logos/hmy-logo.png`}
             alt="HMY"
             className="h-8 w-auto object-contain"
           />
           <span className="h-5 w-px bg-slate-200" aria-hidden="true" />
           <img
-            src="/logos/obramax-logo.jpg"
+            src={`${import.meta.env.BASE_URL}logos/obramax-logo.jpg`}
             alt="Obramax"
             className="h-8 w-auto rounded-xs object-contain"
           />

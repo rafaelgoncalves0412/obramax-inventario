@@ -37,7 +37,7 @@ function triggerDownload(blob: Blob, filename: string): void {
 async function fetchLogos(): Promise<ReportLogos> {
   const logos: ReportLogos = {};
   try {
-    const res = await fetch('/logos/hmy-logo.png');
+    const res = await fetch(`${import.meta.env.BASE_URL}logos/hmy-logo.png`);
     if (res.ok) {
       logos.hmy = await res.arrayBuffer();
     }
@@ -46,7 +46,7 @@ async function fetchLogos(): Promise<ReportLogos> {
   }
 
   try {
-    const res = await fetch('/logos/obramax-logo.jpg');
+    const res = await fetch(`${import.meta.env.BASE_URL}logos/obramax-logo.jpg`);
     if (res.ok) {
       logos.obramax = await res.arrayBuffer();
     }
