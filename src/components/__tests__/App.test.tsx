@@ -1,0 +1,133 @@
+import 'fake-indexeddb/auto';
+import '@testing-library/jest-dom/vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { App } from '../../App';
+import { DEFAULT_DB_NAME } from '../../services/storage';
+import * as imageCompression from '../../utils/imageCompression';
+
+function deleteDatabase(): Promise<void> {
+  return new Promise((resolve) => {
+    const req = indexedDB.deleteDatabase(DEFAULT_DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => resolve();
+    req.onblocked = () => resolve();
+  });
+}
+
+describe('Obramax Inventário App integration', () => {
+  beforeEach(async () => {
+    await deleteDatabase();
+    URL.createObjectURL = vi.fn(() => 'blob:mock-preview-url');
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(imageCompression, 'compressImage').mockResolvedValue(
+      new Blob(['compressed-jpeg'], { type: 'image/jpeg' }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('renders logos and operator selection, and allows switching operators', async () => {
+    render(<App />);
+
+    expect(screen.getByAltText(/HMY/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/Obramax/i)).toBeInTheDocument();
+
+    expect(await screen.findByText('Carlos')).toBeInTheDocument();
+    expect(screen.getByText('CAR')).toBeInTheDocument();
+    expect(screen.getByText('Gabriel')).toBeInTheDocument();
+    expect(screen.getByText('GAB')).toBeInTheDocument();
+    expect(screen.getByText('Kaio')).toBeInTheDocument();
+    expect(screen.getByText('KAI')).toBeInTheDocument();
+    expect(screen.getByText('Sidiney')).toBeInTheDocument();
+    expect(screen.getByText('SID')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Carlos/i }));
+
+    expect(await screen.findByText(/Operador:/i)).toBeInTheDocument();
+    expect(screen.getByText('Carlos')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Trocar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Registrar$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Registros/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dados & Relatório/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Trocar/i }));
+    expect(await screen.findByText(/Selecione o Operador/i)).toBeInTheDocument();
+  });
+
+  it('completes inventory registration, displays record, and supports revision with history', async () => {
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
+
+    // Step 1: Select Familia = Exp. Gerais
+    const familySelect = await screen.findByLabelText(/^Família$/i);
+    fireEvent.change(familySelect, { target: { value: 'Exp. Gerais' } });
+
+    // Step 3: Select Cinza (0017)
+    fireEvent.click(screen.getByRole('button', { name: /Cinza \(0017\)/i }));
+
+    // Step 4: PROCV shows matching items; select the first match if multiple
+    await waitFor(() => {
+      expect(screen.getByText(/008004--0039/i)).toBeInTheDocument();
+    });
+
+    const firstMatchRadio = screen.getByDisplayValue('008004--0039');
+    fireEvent.click(firstMatchRadio);
+
+    // Step 5: Quantity and photo
+    const quantityInput = screen.getByLabelText(/Quantidade/i);
+    fireEvent.change(quantityInput, { target: { value: '12' } });
+
+    const photoInput = screen.getByLabelText(/Foto do Palete/i);
+    const mockFile = new File(['photo-bytes'], 'palete.jpg', { type: 'image/jpeg' });
+    fireEvent.change(photoInput, { target: { files: [mockFile] } });
+
+    await waitFor(() => {
+      expect(imageCompression.compressImage).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Registrar Palete/i }));
+
+    expect(
+      await screen.findByText(/Palete CAR-001 registrado!/i, {}, { timeout: 5000 }),
+    ).toBeInTheDocument();
+
+    // Switch to Registros tab
+    fireEvent.click(screen.getByRole('button', { name: /Registros/i }));
+
+    expect(await screen.findByText('CAR-001')).toBeInTheDocument();
+    expect(screen.getByText(/008004--0039/i)).toBeInTheDocument();
+    expect(screen.getByText(/12/)).toBeInTheDocument();
+
+    // Revise record
+    fireEvent.click(screen.getByRole('button', { name: /Revisar \/ Editar/i }));
+    const editQtyInput = await screen.findByLabelText(/Nova Quantidade/i);
+    fireEvent.change(editQtyInput, { target: { value: '15' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Revisão/i }));
+
+    expect(await screen.findByText(/Revisado \(1x\)/i)).toBeInTheDocument();
+
+    // Open revision history
+    fireEvent.click(screen.getByRole('button', { name: /Revisado \(1x\)/i }));
+    expect(await screen.findByText(/Histórico de Revisões/i)).toBeInTheDocument();
+    const historyDialog = screen.getByRole('dialog');
+    expect(historyDialog).toHaveTextContent(/Quantidade:\s*12\s*→\s*15/);
+  }, 15000);
+
+  it('renders Data & Report tab actions', async () => {
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Gabriel/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Dados & Relatório/i }));
+
+    expect(await screen.findByRole('button', { name: /Baixar Relatório Excel/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Baixar Pacote Completo/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Exportar \/ Compartilhar Pacote/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Importar e Unificar/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Atualizar Planilha de Produtos/i)).toBeInTheDocument();
+  });
+});
