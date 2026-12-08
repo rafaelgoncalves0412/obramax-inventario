@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { InventoryRecord } from '../../types/inventory';
 import {
   mergeCloudAndLocalRecords,
+  normalizeSupabaseUrl,
   syncWithCloud,
   type CloudClientAdapter,
 } from '../cloudSyncService';
@@ -35,6 +36,15 @@ function makeRecord(overrides: Partial<InventoryRecord> = {}): InventoryRecord {
 describe('cloudSyncService', () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  it('normalizes Supabase URLs by stripping /rest/v1 or trailing paths', () => {
+    expect(
+      normalizeSupabaseUrl('https://avrvhmwndzadxaksrmlb.supabase.co/rest/v1/'),
+    ).toBe('https://avrvhmwndzadxaksrmlb.supabase.co');
+    expect(
+      normalizeSupabaseUrl('  https://avrvhmwndzadxaksrmlb.supabase.co/  '),
+    ).toBe('https://avrvhmwndzadxaksrmlb.supabase.co');
   });
 
   it('merges local and remote records keeping highest revisionCount or newest updatedAt', () => {

@@ -31,15 +31,29 @@ const CLOUD_KEY_KEY = 'obramax-supabase-anon-key';
 const TABLE_NAME = 'inventory_records';
 const BUCKET_NAME = 'pallet-photos';
 
+export function normalizeSupabaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
 export function getCloudConfig(): CloudConfig | null {
-  const envUrl = (import.meta.env?.VITE_SUPABASE_URL as string | undefined)?.trim();
+  const envUrl = normalizeSupabaseUrl(
+    (import.meta.env?.VITE_SUPABASE_URL as string | undefined) ?? '',
+  );
   const envKey = (import.meta.env?.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
   if (envUrl && envKey) {
     return { url: envUrl, anonKey: envKey };
   }
 
   try {
-    const storedUrl = localStorage.getItem(CLOUD_URL_KEY)?.trim();
+    const storedUrl = normalizeSupabaseUrl(
+      localStorage.getItem(CLOUD_URL_KEY) ?? '',
+    );
     const storedKey = localStorage.getItem(CLOUD_KEY_KEY)?.trim();
     if (storedUrl && storedKey) {
       return { url: storedUrl, anonKey: storedKey };
@@ -53,13 +67,15 @@ export function getCloudConfig(): CloudConfig | null {
 
 export function saveCloudConfig(config: CloudConfig | null): void {
   try {
-    if (!config || !config.url.trim() || !config.anonKey.trim()) {
+    const normalizedUrl = config ? normalizeSupabaseUrl(config.url) : '';
+    const trimmedKey = config ? config.anonKey.trim() : '';
+    if (!normalizedUrl || !trimmedKey) {
       localStorage.removeItem(CLOUD_URL_KEY);
       localStorage.removeItem(CLOUD_KEY_KEY);
       return;
     }
-    localStorage.setItem(CLOUD_URL_KEY, config.url.trim());
-    localStorage.setItem(CLOUD_KEY_KEY, config.anonKey.trim());
+    localStorage.setItem(CLOUD_URL_KEY, normalizedUrl);
+    localStorage.setItem(CLOUD_KEY_KEY, trimmedKey);
   } catch {
     // Ignore storage access errors
   }
