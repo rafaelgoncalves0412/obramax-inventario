@@ -9,7 +9,7 @@ import {
   getAllRecords,
   getAllPhotos,
 } from './services/storage';
-import { Header } from './components/Header';
+import { Header, type ThemeMode } from './components/Header';
 import { OperatorSelect } from './components/OperatorSelect';
 import { InventoryForm } from './components/InventoryForm';
 import { RecordsList } from './components/RecordsList';
@@ -18,6 +18,15 @@ import { DataAndReportTab } from './components/DataAndReportTab';
 type AppTab = 'registrar' | 'registros' | 'dados';
 
 const DEFAULT_CATALOG = defaultCatalogData as CatalogItem[];
+const THEME_STORAGE_KEY = 'obramax-theme';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 export function App() {
   const [loading, setLoading] = useState(true);
@@ -26,6 +35,20 @@ export function App() {
   const [catalog, setCatalog] = useState<CatalogItem[]>(DEFAULT_CATALOG);
   const [records, setRecords] = useState<InventoryRecord[]>([]);
   const [photos, setPhotos] = useState<Map<string, Blob>>(() => new Map());
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [theme]);
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -102,66 +125,71 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <Header operator={operator} onSwitchOperator={handleSwitchOperator} />
+    <div className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900 pb-20 dark:bg-slate-950 dark:text-slate-100">
+      <Header
+        operator={operator}
+        onSwitchOperator={handleSwitchOperator}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+      />
 
       {loading ? (
-        <main className="mx-auto max-w-3xl px-4 py-12 text-center text-sm font-medium text-slate-500">
+        <main className="mx-auto w-full max-w-3xl px-3 py-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400 sm:px-4">
           Carregando inventário...
         </main>
       ) : !operator ? (
-        <main>
+        <main className="w-full">
           <OperatorSelect onSelect={handleSelectOperator} />
         </main>
       ) : (
         <>
           <nav
             aria-label="Navegação principal"
-            className="border-b border-slate-200 bg-white"
+            className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
           >
-            <div className="mx-auto grid max-w-3xl grid-cols-3">
+            <div className="mx-auto grid w-full max-w-3xl grid-cols-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('registrar')}
-                className={`flex min-h-[48px] items-center justify-center gap-1.5 border-b-2 px-2 py-2.5 text-xs font-bold transition sm:text-sm ${
+                className={`flex min-h-[48px] min-w-0 items-center justify-center gap-1 border-b-2 px-1.5 py-2.5 text-[11px] font-bold transition sm:gap-1.5 sm:px-2 sm:text-sm ${
                   activeTab === 'registrar'
-                    ? 'border-[#F37021] text-[#002855]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-[#F37021] text-[#002855] dark:text-orange-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <ClipboardPlus className="h-4 w-4 shrink-0" />
-                <span>Registrar</span>
+                <span className="truncate">Registrar</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('registros')}
-                className={`flex min-h-[48px] items-center justify-center gap-1.5 border-b-2 px-2 py-2.5 text-xs font-bold transition sm:text-sm ${
+                className={`flex min-h-[48px] min-w-0 items-center justify-center gap-1 border-b-2 px-1.5 py-2.5 text-[11px] font-bold transition sm:gap-1.5 sm:px-2 sm:text-sm ${
                   activeTab === 'registros'
-                    ? 'border-[#F37021] text-[#002855]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-[#F37021] text-[#002855] dark:text-orange-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <ListChecks className="h-4 w-4 shrink-0" />
-                <span>Registros ({records.length})</span>
+                <span className="truncate">Registros ({records.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('dados')}
-                className={`flex min-h-[48px] items-center justify-center gap-1.5 border-b-2 px-2 py-2.5 text-xs font-bold transition sm:text-sm ${
+                className={`flex min-h-[48px] min-w-0 items-center justify-center gap-1 border-b-2 px-1.5 py-2.5 text-[11px] font-bold transition sm:gap-1.5 sm:px-2 sm:text-sm ${
                   activeTab === 'dados'
-                    ? 'border-[#F37021] text-[#002855]'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-[#F37021] text-[#002855] dark:text-orange-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <Database className="h-4 w-4 shrink-0" />
-                <span>Dados &amp; Relatório</span>
+                <span className="truncate">Dados &amp; Relatório</span>
               </button>
             </div>
           </nav>
 
-          <main className="mx-auto max-w-3xl px-4 py-5">
+          <main className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-4 sm:py-5">
             {activeTab === 'registrar' && (
               <InventoryForm
                 operator={operator}

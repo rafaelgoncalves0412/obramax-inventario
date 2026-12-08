@@ -58,6 +58,23 @@ describe('Obramax Inventário App integration', () => {
     expect(await screen.findByText(/Selecione o Operador/i)).toBeInTheDocument();
   });
 
+  it('defaults to light theme and toggles between light and dark mode', async () => {
+    localStorage.clear();
+    document.documentElement.classList.remove('dark');
+    render(<App />);
+
+    const toggleBtn = await screen.findByRole('button', { name: /Alternar tema/i });
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('obramax-theme')).toBe('dark');
+
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('obramax-theme')).toBe('light');
+  });
+
   it('completes inventory registration, displays record, and supports revision with history', async () => {
     render(<App />);
 
