@@ -189,6 +189,41 @@ describe('Obramax Inventário App integration', () => {
     expect((screen.getByLabelText(/^Família$/i) as HTMLSelectElement).value).toBe('');
   });
 
+  it('registers mounted Cesto Chapa as 3 exploded records (Base + Lateral Esquerda + Lateral Direita)', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
+
+    fireEvent.change(await screen.findByLabelText(/^Família$/i), {
+      target: { value: 'Cesto Chapa' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Montado \(3 peças\)/i }));
+
+    fireEvent.change(screen.getByLabelText(/^Tipo$/i), { target: { value: 'Palete' } });
+    fireEvent.change(screen.getByLabelText(/^Largura$/i), { target: { value: '1150' } });
+    fireEvent.change(screen.getByLabelText(/^Profundidade$/i), { target: { value: '1000' } });
+    fireEvent.change(screen.getByLabelText(/^Altura$/i), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: /Cinza \(0017\)/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('008329--1600')).toBeInTheDocument();
+      expect(screen.getByText('008329--1597')).toBeInTheDocument();
+      expect(screen.getByText('008329--1598')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/Quantidade/i), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText(/Foto do Palete/i), {
+      target: { files: [new File(['cesto'], 'cesto.jpg', { type: 'image/jpeg' })] },
+    });
+    await waitFor(() => {
+      expect(imageCompression.compressImage).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Registrar Palete/i }));
+    expect(
+      await screen.findByText(/Paletes CAR-001, CAR-002, CAR-003 registrados \(Cesto Montado\)/i),
+    ).toBeInTheDocument();
+  });
+
   it('renders Data & Report tab actions', async () => {
     render(<App />);
 

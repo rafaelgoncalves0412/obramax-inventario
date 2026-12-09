@@ -8,7 +8,12 @@ import type {
   InventoryRecord,
   OperatorName,
 } from '../types/inventory';
-import { getAvailableOptions, getFamilies, lookupCatalogItems } from '../services/catalogEngine';
+import {
+  getAvailableOptions,
+  getFamilies,
+  lookupCatalogItems,
+  lookupMountedCestoChapa,
+} from '../services/catalogEngine';
 import { generateNextPalletId } from '../services/palletId';
 import { savePhoto, getPhoto, deletePhoto, saveRecord } from '../services/storage';
 import { compressImage } from '../utils/imageCompression';
@@ -18,7 +23,7 @@ interface InventoryFormProps {
   operator: OperatorName;
   catalog: CatalogItem[];
   records: InventoryRecord[];
-  onRecordSaved: (record: InventoryRecord, photoBlob: Blob) => void;
+  onRecordsSaved: (records: InventoryRecord[], photoBlob: Blob) => void;
 }
 
 type AttributeKey = keyof Omit<CatalogFilter, 'Familia'>;
@@ -75,6 +80,7 @@ function resolveAutoSelectedFilter(
 interface FormDraft {
   familySearch: string;
   filter: CatalogFilter;
+  cestoMode?: 'desmontado' | 'montado';
   colorMode: ColorMode;
   customColor: string;
   selectedItemId: string | null;
@@ -103,17 +109,25 @@ export function InventoryForm({
   operator,
   catalog,
   records,
-  onRecordSaved,
+  onRecordsSaved,
 }: InventoryFormProps) {
   const initialDraft = useMemo(() => loadDraft(operator), [operator]);
 
   const [familySearch, setFamilySearch] = useState(initialDraft?.familySearch ?? '');
   const [filter, setFilter] = useState<CatalogFilter>(initialDraft?.filter ?? EMPTY_FILTER);
+  const [cestoMode, setCestoMode] = useState<'desmontado' | 'montado'>(
+    initialDraft?.cestoMode ?? 'desmontado',
+  );
   const [colorMode, setColorMode] = useState<ColorMode>(initialDraft?.colorMode ?? 'laranja');
   const [customColor, setCustomColor] = useState(initialDraft?.customColor ?? '');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(
     initialDraft?.selectedItemId ?? null,
   );
+  const [selectedMountedIds, setSelectedMountedIds] = useState<{
+    baseId: string | null;
+    leftId: string | null;
+    rightId: string | null;
+  }>({ baseId: null, leftId: null, rightId: null });
   const [quantity, setQuantity] = useState(initialDraft?.quantity ?? '');
   const [photoBlob, setPhotoBlob] = useState<Blob | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
@@ -132,6 +146,7 @@ export function InventoryForm({
       const draft: FormDraft = {
         familySearch,
         filter,
+        cestoMode,
         colorMode,
         customColor,
         selectedItemId,
@@ -141,7 +156,7 @@ export function InventoryForm({
     } catch {
       // Ignore storage errors
     }
-  }, [operator, familySearch, filter, colorMode, customColor, selectedItemId, quantity]);
+  }, [operator, familySearch, filter, cestoMode, colorMode, customColor, selectedItemId, quantity]);
 
   useEffect(() => {
     if (!initialDraft) return;
@@ -182,6 +197,15 @@ export function InventoryForm({
     return allFamilies.filter((f) => normalizeSearch(f).includes(q));
   }, [allFamilies, familySearch]);
 
+  const isMountedCesto = filter.Familia === 'Cesto Chapa' && cestoMode === 'montado';
+
+  const mountedBaseCatalog = useMemo(() => {
+    if (!isMountedCesto) return catalog;
+    return catalog.filter(
+      (item) => item.Familia === 'Cesto Chapa' && item.Posicao === 'Base',
+    );
+  }, [catalog, isMountedCesto]);
+
   const availableOptions = useMemo(() => {
     if (!filter.Familia) {
       return {
@@ -192,8 +216,14 @@ export function InventoryForm({
         Posicao: [],
       } as Record<AttributeKey, string[]>;
     }
+    if (isMountedCesto) {
+      return getAvailableOptions(mountedBaseCatalog, {
+        ...filter,
+        Posicao: 'Base',
+      });
+    }
     return getAvailableOptions(catalog, filter);
-  }, [catalog, filter]);
+  }, [catalog, mountedBaseCatalog, filter, isMountedCesto]);
 
   const isFilterComplete = Boolean(
     filter.Familia &&
@@ -201,7 +231,7 @@ export function InventoryForm({
       filter.Profundidade &&
       filter.Altura &&
       filter.Tipo &&
-      filter.Posicao,
+      (isMountedCesto || filter.Posicao),
   );
 
   const colorSelection: ColorSelection = useMemo(() => {
@@ -220,14 +250,40 @@ export function InventoryForm({
   }, [colorMode, customColor]);
 
   const lookupResult = useMemo(() => {
-    if (!isFilterComplete) {
+    if (!isFilterComplete || isMountedCesto) {
       return { matches: [] as CatalogItem[], exactColorMatch: false };
     }
     if (colorMode === 'informar' && !customColor.trim()) {
       return { matches: [] as CatalogItem[], exactColorMatch: false };
     }
     return lookupCatalogItems(catalog, filter, colorSelection);
-  }, [catalog, filter, isFilterComplete, colorMode, customColor, colorSelection]);
+  }, [catalog, filter, isFilterComplete, isMountedCesto, colorMode, customColor, colorSelection]);
+
+  const mountedLookup = useMemo(() => {
+    if (!isFilterComplete || !isMountedCesto) {
+      return { bases: [], lefts: [], rights: [] };
+    }
+    if (colorMode === 'informar' && !customColor.trim()) {
+      return { bases: [], lefts: [], rights: [] };
+    }
+    return lookupMountedCestoChapa(catalog, filter, colorSelection);
+  }, [catalog, filter, isFilterComplete, isMountedCesto, colorMode, customColor, colorSelection]);
+
+  const selectedMountedParts = useMemo(() => {
+    const base =
+      mountedLookup.bases.length === 1
+        ? mountedLookup.bases[0]
+        : mountedLookup.bases.find((i) => i.id === selectedMountedIds.baseId) ?? null;
+    const left =
+      mountedLookup.lefts.length === 1
+        ? mountedLookup.lefts[0]
+        : mountedLookup.lefts.find((i) => i.id === selectedMountedIds.leftId) ?? null;
+    const right =
+      mountedLookup.rights.length === 1
+        ? mountedLookup.rights[0]
+        : mountedLookup.rights.find((i) => i.id === selectedMountedIds.rightId) ?? null;
+    return { base, left, right };
+  }, [mountedLookup, selectedMountedIds]);
 
   const selectedItem = useMemo(() => {
     if (lookupResult.matches.length === 1) {
@@ -240,6 +296,10 @@ export function InventoryForm({
     setSuccessBanner(null);
     setErrorMsg(null);
     setSelectedItemId(null);
+    setSelectedMountedIds({ baseId: null, leftId: null, rightId: null });
+    if (newFamily !== 'Cesto Chapa') {
+      setCestoMode('desmontado');
+    }
     const next = resolveAutoSelectedFilter(catalog, {
       ...EMPTY_FILTER,
       Familia: newFamily,
@@ -247,12 +307,40 @@ export function InventoryForm({
     setFilter(next);
   }
 
+  function handleCestoModeChange(mode: 'desmontado' | 'montado') {
+    setCestoMode(mode);
+    setSelectedItemId(null);
+    setSelectedMountedIds({ baseId: null, leftId: null, rightId: null });
+    if (mode === 'montado') {
+      const baseCatalog = catalog.filter(
+        (item) => item.Familia === 'Cesto Chapa' && item.Posicao === 'Base',
+      );
+      setFilter(
+        resolveAutoSelectedFilter(baseCatalog, {
+          ...EMPTY_FILTER,
+          Familia: 'Cesto Chapa',
+          Posicao: 'Base',
+        }),
+      );
+    } else {
+      setFilter(
+        resolveAutoSelectedFilter(catalog, {
+          ...EMPTY_FILTER,
+          Familia: 'Cesto Chapa',
+        }),
+      );
+    }
+  }
+
   function handleAttributeChange(key: AttributeKey, value: string) {
     setSuccessBanner(null);
     setErrorMsg(null);
     setSelectedItemId(null);
-    const next = resolveAutoSelectedFilter(catalog, {
+    setSelectedMountedIds({ baseId: null, leftId: null, rightId: null });
+    const sourceCatalog = isMountedCesto ? mountedBaseCatalog : catalog;
+    const next = resolveAutoSelectedFilter(sourceCatalog, {
       ...filter,
+      ...(isMountedCesto ? { Posicao: 'Base' } : {}),
       [key]: value,
     });
     setFilter(next);
@@ -318,7 +406,18 @@ export function InventoryForm({
     setErrorMsg(null);
     setSuccessBanner(null);
 
-    if (!selectedItem) {
+    if (isMountedCesto) {
+      if (
+        !selectedMountedParts.base ||
+        !selectedMountedParts.left ||
+        !selectedMountedParts.right
+      ) {
+        setErrorMsg(
+          'Selecione todos os 3 componentes (Base, Lateral Esquerda e Lateral Direita) do Cesto Montado.',
+        );
+        return;
+      }
+    } else if (!selectedItem) {
       setErrorMsg('Selecione um produto válido no catálogo antes de registrar.');
       return;
     }
@@ -341,21 +440,22 @@ export function InventoryForm({
 
     setSaving(true);
     try {
-      const palletId = generateNextPalletId(operator, records);
-      const photoId = palletId;
       const now = new Date().toISOString();
-
-      const newRecord: InventoryRecord = {
+      const buildRecord = (
+        palletId: string,
+        photoId: string,
+        item: CatalogItem,
+      ): InventoryRecord => ({
         palletId,
         operator,
-        ref_Articulo: selectedItem.ref_Articulo,
-        ref_Descripcion: selectedItem.ref_Descripcion,
-        Familia: selectedItem.Familia,
-        Largura: selectedItem.Largura,
-        Profundidade: selectedItem.Profundidade,
-        Altura: selectedItem.Altura,
-        Tipo: selectedItem.Tipo,
-        Posicao: selectedItem.Posicao,
+        ref_Articulo: item.ref_Articulo,
+        ref_Descripcion: item.ref_Descripcion,
+        Familia: item.Familia,
+        Largura: item.Largura,
+        Profundidade: item.Profundidade,
+        Altura: item.Altura,
+        Tipo: item.Tipo,
+        Posicao: item.Posicao,
         colorMode: colorSelection.mode,
         colorCode: colorSelection.code,
         colorLabel: colorSelection.label,
@@ -366,14 +466,38 @@ export function InventoryForm({
         updatedBy: operator,
         revisionCount: 0,
         revisionLog: [],
-      };
+      });
 
-      await savePhoto(photoId, photoBlob);
-      await saveRecord(newRecord);
-      onRecordSaved(newRecord, photoBlob);
+      if (
+        isMountedCesto &&
+        selectedMountedParts.base &&
+        selectedMountedParts.left &&
+        selectedMountedParts.right
+      ) {
+        const id1 = generateNextPalletId(operator, records);
+        const rec1 = buildRecord(id1, id1, selectedMountedParts.base);
+        const id2 = generateNextPalletId(operator, [...records, rec1]);
+        const rec2 = buildRecord(id2, id1, selectedMountedParts.left);
+        const id3 = generateNextPalletId(operator, [...records, rec1, rec2]);
+        const rec3 = buildRecord(id3, id1, selectedMountedParts.right);
 
-      setSuccessBanner(`Palete ${palletId} registrado!`);
-      setRepeatPromptPalletId(palletId);
+        await savePhoto(id1, photoBlob);
+        await Promise.all([saveRecord(rec1), saveRecord(rec2), saveRecord(rec3)]);
+        onRecordsSaved([rec1, rec2, rec3], photoBlob);
+
+        setSuccessBanner(`Paletes ${id1}, ${id2}, ${id3} registrados (Cesto Montado)!`);
+        setRepeatPromptPalletId(`${id1}–${id3}`);
+      } else if (selectedItem) {
+        const palletId = generateNextPalletId(operator, records);
+        const newRecord = buildRecord(palletId, palletId, selectedItem);
+
+        await savePhoto(palletId, photoBlob);
+        await saveRecord(newRecord);
+        onRecordsSaved([newRecord], photoBlob);
+
+        setSuccessBanner(`Palete ${palletId} registrado!`);
+        setRepeatPromptPalletId(palletId);
+      }
       setQuantity('');
       handleRetakePhoto();
     } catch (err) {
@@ -397,9 +521,11 @@ export function InventoryForm({
     setErrorMsg(null);
     setFamilySearch('');
     setFilter(EMPTY_FILTER);
+    setCestoMode('desmontado');
     setColorMode('laranja');
     setCustomColor('');
     setSelectedItemId(null);
+    setSelectedMountedIds({ baseId: null, leftId: null, rightId: null });
     setQuantity('');
     handleRetakePhoto();
     try {
@@ -539,6 +665,38 @@ export function InventoryForm({
             ))}
           </select>
         </div>
+
+        {filter.Familia === 'Cesto Chapa' && (
+          <div className="space-y-1.5 pt-1">
+            <span className="block text-xs font-semibold text-slate-600">
+              Modo do Cesto Chapa
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleCestoModeChange('desmontado')}
+                className={`min-h-[44px] rounded-xl border-2 px-3 py-2 text-xs font-bold transition ${
+                  cestoMode === 'desmontado'
+                    ? 'border-[#002855] bg-blue-50 text-[#002855]'
+                    : 'border-slate-200 bg-white text-slate-700'
+                }`}
+              >
+                Desmontado
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCestoModeChange('montado')}
+                className={`min-h-[44px] rounded-xl border-2 px-3 py-2 text-xs font-bold transition ${
+                  cestoMode === 'montado'
+                    ? 'border-[#F37021] bg-orange-50 text-[#c9530d]'
+                    : 'border-slate-200 bg-white text-slate-700'
+                }`}
+              >
+                Montado (3 peças)
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Step 2: Atributos em Cascata */}
@@ -546,8 +704,13 @@ export function InventoryForm({
         <h2 className="text-sm font-bold uppercase tracking-wide text-[#002855]">
           2. Especificações
         </h2>
+        {isMountedCesto && (
+          <p className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-900">
+            Modo Montado: selecionará automaticamente Base + Lateral Esquerda + Lateral Direita.
+          </p>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {ATTRIBUTE_FIELDS.map(({ key, label }) => {
+          {ATTRIBUTE_FIELDS.filter(({ key }) => !(isMountedCesto && key === 'Posicao')).map(({ key, label }) => {
             const options = availableOptions[key];
             const selectId = `attr-${key}`;
             return (
@@ -669,12 +832,104 @@ export function InventoryForm({
           </p>
         )}
 
-        {isFilterComplete &&
+        {!isMountedCesto &&
+          isFilterComplete &&
           (colorMode !== 'informar' || Boolean(customColor.trim())) &&
           lookupResult.matches.length === 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               Nenhum item encontrado para esta combinação e cor. Verifique os
               filtros ou escolha <strong>Informar</strong>.
+            </div>
+          )}
+
+        {isMountedCesto &&
+          isFilterComplete &&
+          (colorMode !== 'informar' || Boolean(customColor.trim())) && (
+            <div className="space-y-3">
+              {[
+                {
+                  title: '1. Base',
+                  candidates: mountedLookup.bases,
+                  selected: selectedMountedParts.base,
+                  selectedId: selectedMountedIds.baseId,
+                  onSelect: (id: string) =>
+                    setSelectedMountedIds((prev) => ({ ...prev, baseId: id })),
+                },
+                {
+                  title: '2. Lateral Esquerda',
+                  candidates: mountedLookup.lefts,
+                  selected: selectedMountedParts.left,
+                  selectedId: selectedMountedIds.leftId,
+                  onSelect: (id: string) =>
+                    setSelectedMountedIds((prev) => ({ ...prev, leftId: id })),
+                },
+                {
+                  title: '3. Lateral Direita',
+                  candidates: mountedLookup.rights,
+                  selected: selectedMountedParts.right,
+                  selectedId: selectedMountedIds.rightId,
+                  onSelect: (id: string) =>
+                    setSelectedMountedIds((prev) => ({ ...prev, rightId: id })),
+                },
+              ].map((part) => (
+                <div
+                  key={part.title}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase text-[#002855]">
+                      {part.title}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-600">
+                      Cor: {colorSelection.label} ({colorSelection.code})
+                    </span>
+                  </div>
+                  {part.candidates.length === 0 ? (
+                    <p className="text-xs font-semibold text-amber-800">
+                      Componente não encontrado na planilha para esta combinação.
+                    </p>
+                  ) : part.candidates.length === 1 ? (
+                    <div>
+                      <p className="text-sm font-extrabold text-slate-900">
+                        {part.candidates[0].ref_Articulo}
+                      </p>
+                      <p className="text-xs text-slate-700">
+                        {part.candidates[0].ref_Descripcion}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-slate-600">
+                        {part.candidates.length} opções — toque para escolher:
+                      </p>
+                      {part.candidates.map((item) => (
+                        <label
+                          key={item.id}
+                          className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-xs ${
+                            part.selected?.id === item.id
+                              ? 'border-[#002855] bg-blue-50'
+                              : 'border-slate-200 bg-white'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={`mounted-${part.title}`}
+                            checked={part.selected?.id === item.id}
+                            onChange={() => part.onSelect(item.id)}
+                            className="mt-0.5 accent-[#002855]"
+                          />
+                          <div>
+                            <span className="font-bold text-slate-900">
+                              {item.ref_Articulo}
+                            </span>
+                            <p className="text-slate-600">{item.ref_Descripcion}</p>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
 

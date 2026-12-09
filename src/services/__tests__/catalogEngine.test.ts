@@ -6,6 +6,7 @@ import {
   getAvailableOptions,
   getFamilies,
   lookupCatalogItems,
+  lookupMountedCestoChapa,
   normalizeAttr,
   parseCatalogFromWorkbook,
 } from '../catalogEngine';
@@ -255,6 +256,23 @@ describe('catalogEngine', () => {
       });
       expect(result.exactColorMatch).toBe(true);
       expect(result.matches.some((m) => m.ref_Articulo === '008011--5056')).toBe(true);
+    });
+
+    it('finds Base, Lateral Esquerda, and Lateral Direita for mounted Cesto Chapa', () => {
+      const items = defaultCatalog as CatalogItem[];
+      const mounted = lookupMountedCestoChapa(
+        items,
+        {
+          Tipo: 'Palete',
+          Largura: '1150',
+          Profundidade: '1000',
+          Altura: '500',
+        },
+        { mode: 'cinza', code: '0017', label: 'Cinza' },
+      );
+      expect(mounted.bases.map((b) => b.ref_Articulo)).toEqual(['008329--1600']);
+      expect(mounted.lefts.map((l) => l.ref_Articulo)).toEqual(['008329--1597']);
+      expect(mounted.rights.map((r) => r.ref_Articulo)).toEqual(['008329--1598']);
     });
   });
 

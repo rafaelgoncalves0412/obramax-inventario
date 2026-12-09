@@ -172,6 +172,61 @@ export function lookupCatalogItems(
   return { matches: [], exactColorMatch: false };
 }
 
+export interface MountedCestoLookupResult {
+  bases: CatalogItem[];
+  lefts: CatalogItem[];
+  rights: CatalogItem[];
+}
+
+/**
+ * Finds the 3 components (Base, Lateral Esquerda, Lateral Direita) of a mounted Cesto Chapa.
+ * Lateral components match Tipo, Profundidade, Altura (their catalog Largura is "NA").
+ */
+export function lookupMountedCestoChapa(
+  catalog: CatalogItem[],
+  dims: Pick<CatalogFilter, 'Tipo' | 'Largura' | 'Profundidade' | 'Altura'>,
+  color: ColorSelection,
+): MountedCestoLookupResult {
+  const baseLookup = lookupCatalogItems(
+    catalog,
+    {
+      Familia: 'Cesto Chapa',
+      Tipo: dims.Tipo,
+      Posicao: 'Base',
+      Largura: dims.Largura,
+      Profundidade: dims.Profundidade,
+      Altura: dims.Altura,
+    },
+    color,
+  );
+
+  const lateralFilterBase = {
+    Familia: 'Cesto Chapa',
+    Tipo: dims.Tipo,
+    Largura: 'NA',
+    Profundidade: dims.Profundidade,
+    Altura: dims.Altura,
+  };
+
+  const leftLookup = lookupCatalogItems(
+    catalog,
+    { ...lateralFilterBase, Posicao: 'Lateral Esquerda' },
+    color,
+  );
+
+  const rightLookup = lookupCatalogItems(
+    catalog,
+    { ...lateralFilterBase, Posicao: 'Lateral Direita' },
+    color,
+  );
+
+  return {
+    bases: baseLookup.matches,
+    lefts: leftLookup.matches,
+    rights: rightLookup.matches,
+  };
+}
+
 function locateHeaderRow(worksheet: ExcelJS.Worksheet): {
   headerRowNumber: number;
   columnMap: Partial<Record<CatalogColumnKey, number>>;

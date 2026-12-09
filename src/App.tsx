@@ -144,10 +144,11 @@ export function App() {
     setOperator(null);
   }
 
-  function handleRecordSaved(newRecord: InventoryRecord, photoBlob: Blob) {
-    const nextRecords = [...records, newRecord];
+  function handleRecordsSaved(newRecords: InventoryRecord[], photoBlob: Blob) {
+    if (newRecords.length === 0) return;
+    const nextRecords = [...records, ...newRecords];
     const nextPhotos = new Map(photos);
-    nextPhotos.set(newRecord.photoId, photoBlob);
+    nextPhotos.set(newRecords[0].photoId, photoBlob);
     setRecords(nextRecords);
     setPhotos(nextPhotos);
     void runCloudSync(nextRecords, nextPhotos);
@@ -181,14 +182,21 @@ export function App() {
     const nextRecords = records.map((r) =>
       r.palletId === record.palletId ? deletedRecord : r,
     );
+    const photoStillUsed = nextRecords.some(
+      (r) => !r.deleted && r.photoId === record.photoId,
+    );
     const nextPhotos = new Map(photos);
-    nextPhotos.delete(record.photoId);
+    if (!photoStillUsed) {
+      nextPhotos.delete(record.photoId);
+    }
 
     setRecords(nextRecords);
     setPhotos(nextPhotos);
 
     await saveRecord(deletedRecord);
-    await deletePhoto(record.photoId).catch(() => {});
+    if (!photoStillUsed) {
+      await deletePhoto(record.photoId).catch(() => {});
+    }
     void runCloudSync(nextRecords, nextPhotos);
   }
 
@@ -273,7 +281,7 @@ export function App() {
                 operator={operator}
                 catalog={catalog}
                 records={records}
-                onRecordSaved={handleRecordSaved}
+                onRecordsSaved={handleRecordsSaved}
               />
             )}
 
