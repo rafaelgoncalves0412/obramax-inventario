@@ -15,10 +15,8 @@ import { createTransferZip, importAndMergeTransferZip } from '../services/transf
 import { parseCatalogFromCsv, parseCatalogFromWorkbook } from '../services/catalogEngine';
 import { getAllPhotos, saveCatalog, savePhoto, saveRecord } from '../services/storage';
 import {
-  getCloudConfig,
   isCloudConfigured,
   pushCloudCatalog,
-  saveCloudConfig,
 } from '../services/cloudSyncService';
 
 interface DataAndReportTabProps {
@@ -81,10 +79,6 @@ export function DataAndReportTab({
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const initialCloud = getCloudConfig();
-  const [showCloudConfig, setShowCloudConfig] = useState(false);
-  const [cloudUrl, setCloudUrl] = useState(initialCloud?.url ?? '');
-  const [cloudKey, setCloudKey] = useState(initialCloud?.anonKey ?? '');
 
   async function handleDownloadExcel() {
     setBusy(true);
@@ -363,48 +357,7 @@ export function DataAndReportTab({
               {cloudStatus === 'syncing' ? 'Sincronizando...' : 'Sincronizar Agora'}
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => setShowCloudConfig((v) => !v)}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            {showCloudConfig ? 'Fechar Config. Nuvem' : 'Configurar Supabase'}
-          </button>
         </div>
-
-        {showCloudConfig && (
-          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <input
-              type="url"
-              value={cloudUrl}
-              onChange={(e) => setCloudUrl(e.target.value)}
-              placeholder="Supabase Project URL (https://xxx.supabase.co)"
-              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs"
-            />
-            <input
-              type="text"
-              value={cloudKey}
-              onChange={(e) => setCloudKey(e.target.value)}
-              placeholder="Supabase Anon Public Key"
-              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                saveCloudConfig({ url: cloudUrl, anonKey: cloudKey });
-                setShowCloudConfig(false);
-                setStatusMsg('Configuração da nuvem salva! Sincronizando...');
-                if (onSyncCloud && isCloudConfigured()) {
-                  void onSyncCloud();
-                }
-              }}
-              className="min-h-[42px] w-full rounded-lg bg-[#F37021] px-4 py-2 text-xs font-bold text-white"
-            >
-              Salvar e Conectar
-            </button>
-          </div>
-        )}
       </section>
 
       {/* Atualizar Planilha de Produtos */}
