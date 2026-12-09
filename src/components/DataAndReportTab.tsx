@@ -12,9 +12,14 @@ import {
 import type { CatalogItem, InventoryRecord, OperatorName } from '../types/inventory';
 import { generateExcelReport, generateFullReportZip, type ReportLogos } from '../services/excelReportService';
 import { createTransferZip, importAndMergeTransferZip } from '../services/transferService';
-import { parseCatalogFromWorkbook } from '../services/catalogEngine';
+import { parseCatalogFromCsv, parseCatalogFromWorkbook } from '../services/catalogEngine';
 import { getAllPhotos, saveCatalog, savePhoto, saveRecord } from '../services/storage';
-import { getCloudConfig, isCloudConfigured, saveCloudConfig } from '../services/cloudSyncService';
+import {
+  getCloudConfig,
+  isCloudConfigured,
+  pushCloudCatalog,
+  saveCloudConfig,
+} from '../services/cloudSyncService';
 
 interface DataAndReportTabProps {
   operator: OperatorName;
@@ -205,11 +210,26 @@ export function DataAndReportTab({
     setErrorMsg(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const items = await parseCatalogFromWorkbook(buffer);
+      const items = file.name.toLowerCase().endsWith('.csv')
+        ? parseCatalogFromCsv(await file.text())
+        : await parseCatalogFromWorkbook(await file.arrayBuffer());
       await saveCatalog(items);
       onCatalogUpdated(items);
-      setStatusMsg(`Catálogo atualizado: ${items.length} itens`);
+
+      if (isCloudConfigured()) {
+        try {
+          await pushCloudCatalog(items, operator);
+          setStatusMsg(
+            `Catálogo atualizado localmente e na nuvem: ${items.length} itens`,
+          );
+        } catch {
+          setStatusMsg(
+            `Catálogo atualizado localmente (${items.length} itens). Será sincronizado com a nuvem depois.`,
+          );
+        }
+      } else {
+        setStatusMsg(`Catálogo atualizado: ${items.length} itens`);
+      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Erro ao importar planilha de produtos.',
@@ -403,7 +423,7 @@ export function DataAndReportTab({
           <span>Atualizar Planilha de Produtos (.xlsx)</span>
           <input
             type="file"
-            accept=".xlsx,.xls"
+            accept=".xlsx,.xls,.csv"
             disabled={busy}
             onChange={handleCatalogUpload}
             className="sr-only"

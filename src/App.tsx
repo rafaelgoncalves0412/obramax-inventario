@@ -10,9 +10,16 @@ import {
   getAllPhotos,
   saveRecord,
   savePhoto,
+  saveCatalog,
   deletePhoto,
 } from './services/storage';
-import { isCloudConfigured, syncWithCloud } from './services/cloudSyncService';
+import {
+  fetchCloudCatalog,
+  getSavedCloudCatalogTimestamp,
+  isCloudConfigured,
+  setSavedCloudCatalogTimestamp,
+  syncWithCloud,
+} from './services/cloudSyncService';
 import { Header, type ThemeMode } from './components/Header';
 import { OperatorSelect } from './components/OperatorSelect';
 import { InventoryForm } from './components/InventoryForm';
@@ -79,6 +86,18 @@ export function App() {
       );
       setRecords(result.mergedRecords);
       setPhotos(result.mergedPhotos);
+
+      // Sync cloud catalog if a newer one was published by any phone
+      const cloudCatalog = await fetchCloudCatalog().catch(() => null);
+      if (
+        cloudCatalog &&
+        cloudCatalog.updatedAt !== getSavedCloudCatalogTimestamp()
+      ) {
+        await saveCatalog(cloudCatalog.items);
+        setCatalog(cloudCatalog.items);
+        setSavedCloudCatalogTimestamp(cloudCatalog.updatedAt);
+      }
+
       setCloudStatus('synced');
       setCloudMessage(
         `Nuvem sincronizada (${result.mergedRecords.length} registros).`,

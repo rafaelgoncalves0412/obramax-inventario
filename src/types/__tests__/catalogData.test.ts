@@ -7,9 +7,9 @@ describe('inventory types & defaultCatalog', () => {
     expect(OPERATORS).toEqual(['Carlos', 'Gabriel', 'Kaio', 'Sidiney']);
   });
 
-  it('contains exactly 1011 catalog items from Planilha3', () => {
+  it('contains exactly 1045 catalog items from updated spreadsheet', () => {
     const items = defaultCatalog as CatalogItem[];
-    expect(items).toHaveLength(1011);
+    expect(items).toHaveLength(1045);
   });
 
   it('trims base fields and normalizes empty or NA attributes to "NA"', () => {

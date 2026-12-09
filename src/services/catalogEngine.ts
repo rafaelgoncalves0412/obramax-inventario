@@ -312,3 +312,100 @@ export async function parseCatalogFromWorkbook(
 
   return items;
 }
+
+function parseCsvRows(csvText: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    if (inQuotes) {
+      if (ch === '"' && csvText[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field.trim());
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && csvText[i + 1] === '\n') i++;
+      row.push(field.trim());
+      if (row.some((cell) => cell.length > 0)) {
+        rows.push(row);
+      }
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.trim());
+    if (row.some((cell) => cell.length > 0)) {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+/**
+ * Parses a CSV catalog export with the same 9 expected columns as the Excel sheet.
+ */
+export function parseCatalogFromCsv(csvText: string): CatalogItem[] {
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) {
+    throw new Error('Arquivo CSV vazio ou sem dados.');
+  }
+
+  const headerRow = rows[0];
+  const columnMap: Partial<Record<CatalogColumnKey, number>> = {};
+  headerRow.forEach((cell, idx) => {
+    const mapped = HEADER_ALIAS_TO_KEY.get(cell.trim().toLowerCase());
+    if (mapped && columnMap[mapped] === undefined) {
+      columnMap[mapped] = idx;
+    }
+  });
+
+  const missingColumns = REQUIRED_COLUMNS.filter(
+    (col) => columnMap[col.key] === undefined,
+  );
+  if (missingColumns.length > 0) {
+    throw new Error(
+      `Colunas obrigatórias ausentes no CSV: ${missingColumns.map((c) => c.label).join(', ')}`,
+    );
+  }
+
+  const items: CatalogItem[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i];
+    const refArticulo = (cells[columnMap.ref_Articulo!] ?? '').trim();
+    if (!refArticulo) continue;
+
+    items.push({
+      id: `row-${i + 1}`,
+      ref_Articulo: refArticulo,
+      col_Color: (cells[columnMap.col_Color!] ?? '').trim(),
+      ref_Descripcion: (cells[columnMap.ref_Descripcion!] ?? '').trim(),
+      Familia: (cells[columnMap.Familia!] ?? '').trim(),
+      Largura: normalizeAttr(cells[columnMap.Largura!]),
+      Profundidade: normalizeAttr(cells[columnMap.Profundidade!]),
+      Altura: normalizeAttr(cells[columnMap.Altura!]),
+      Tipo: normalizeAttr(cells[columnMap.Tipo!]),
+      Posicao: normalizeAttr(cells[columnMap.Posicao!]),
+    });
+  }
+
+  if (items.length === 0) {
+    throw new Error('Nenhum item encontrado no CSV.');
+  }
+  return items;
+}

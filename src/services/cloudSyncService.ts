@@ -1,5 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { InventoryRecord } from '../types/inventory';
+import type { CatalogItem, InventoryRecord, OperatorName } from '../types/inventory';
+
+export interface CloudCatalogData {
+  updatedAt: string;
+  updatedBy: string;
+  items: CatalogItem[];
+}
 
 export interface CloudConfig {
   url: string;
@@ -30,6 +36,20 @@ const CLOUD_URL_KEY = 'obramax-supabase-url';
 const CLOUD_KEY_KEY = 'obramax-supabase-anon-key';
 const TABLE_NAME = 'inventory_records';
 const BUCKET_NAME = 'pallet-photos';
+const CATALOG_TABLE = 'app_catalog';
+const CATALOG_SYNC_KEY = 'obramax-cloud-catalog-at';
+
+let cachedClientKey = '';
+let cachedClient: SupabaseClient | null = null;
+
+function getSupabaseClient(config: CloudConfig): SupabaseClient {
+  const key = `${config.url}::${config.anonKey}`;
+  if (!cachedClient || cachedClientKey !== key) {
+    cachedClient = createClient(config.url, config.anonKey);
+    cachedClientKey = key;
+  }
+  return cachedClient;
+}
 
 const DEFAULT_CLOUD_CONFIG: CloudConfig = {
   url: 'https://avrvhmwndzadxaksrmlb.supabase.co',
@@ -144,7 +164,7 @@ export function mergeCloudAndLocalRecords(
 }
 
 export function createSupabaseCloudAdapter(config: CloudConfig): CloudClientAdapter {
-  const client: SupabaseClient = createClient(config.url, config.anonKey);
+  const client: SupabaseClient = getSupabaseClient(config);
 
   return {
     async fetchAllRecords() {
@@ -254,4 +274,66 @@ export async function syncWithCloud(
     uploadedCount: toUpload.length,
     downloadedCount: fromRemote.length,
   };
+}
+
+export function getSavedCloudCatalogTimestamp(): string | null {
+  try {
+    return localStorage.getItem(CATALOG_SYNC_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSavedCloudCatalogTimestamp(ts: string): void {
+  try {
+    localStorage.setItem(CATALOG_SYNC_KEY, ts);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+export async function fetchCloudCatalog(): Promise<CloudCatalogData | null> {
+  const cfg = getCloudConfig();
+  if (!cfg) return null;
+  const client = getSupabaseClient(cfg);
+  const { data, error } = await client
+    .from(CATALOG_TABLE)
+    .select('updated_at, updated_by, items')
+    .eq('id', 'active')
+    .maybeSingle();
+
+  if (error || !data) return null;
+  const row = data as { updated_at: string; updated_by: string; items: CatalogItem[] };
+  if (!Array.isArray(row.items) || row.items.length === 0) return null;
+  return {
+    updatedAt: row.updated_at,
+    updatedBy: row.updated_by,
+    items: row.items,
+  };
+}
+
+export async function pushCloudCatalog(
+  items: CatalogItem[],
+  updatedBy: OperatorName,
+): Promise<string> {
+  const cfg = getCloudConfig();
+  if (!cfg) {
+    throw new Error('Sincronização em nuvem não configurada.');
+  }
+  const client = getSupabaseClient(cfg);
+  const now = new Date().toISOString();
+  const { error } = await client.from(CATALOG_TABLE).upsert(
+    {
+      id: 'active',
+      updated_at: now,
+      updated_by: updatedBy,
+      items,
+    },
+    { onConflict: 'id' },
+  );
+  if (error) {
+    throw new Error(`Erro ao enviar catálogo para a nuvem: ${error.message}`);
+  }
+  setSavedCloudCatalogTimestamp(now);
+  return now;
 }
