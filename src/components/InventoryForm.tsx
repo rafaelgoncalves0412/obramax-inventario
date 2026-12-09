@@ -24,11 +24,11 @@ interface InventoryFormProps {
 type AttributeKey = keyof Omit<CatalogFilter, 'Familia'>;
 
 const ATTRIBUTE_FIELDS: Array<{ key: AttributeKey; label: string }> = [
+  { key: 'Tipo', label: 'Tipo' },
+  { key: 'Posicao', label: 'Posição' },
   { key: 'Largura', label: 'Largura' },
   { key: 'Profundidade', label: 'Profundidade' },
   { key: 'Altura', label: 'Altura' },
-  { key: 'Tipo', label: 'Tipo' },
-  { key: 'Posicao', label: 'Posição' },
 ];
 
 const EMPTY_FILTER: CatalogFilter = {
@@ -459,9 +459,19 @@ export function InventoryForm({
 
       {/* Step 1: Família */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-[#002855]">
-          1. Família do Produto
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-[#002855]">
+            1. Família do Produto
+          </h2>
+          <button
+            type="button"
+            onClick={handleResetForNewProduct}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Limpar selecionados
+          </button>
+        </div>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input

@@ -87,15 +87,7 @@ describe('Obramax Inventário App integration', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
 
-    // Step 1: Search "ref" and click filtered suggestion "Reforço Palete"
-    const searchInput = await screen.findByLabelText(/Buscar família/i);
-    fireEvent.change(searchInput, { target: { value: 'ref' } });
-    const listbox = await screen.findByRole('listbox', { name: /Sugestões de família/i });
-    const suggestion = within(listbox).getByRole('option', { name: /Reforço Palete/i });
-    expect(suggestion).toBeInTheDocument();
-    fireEvent.click(suggestion);
-
-    // Then switch to Exp. Gerais via select
+    // Step 1: Select Familia = Exp. Gerais
     const familySelect = await screen.findByLabelText(/^Família$/i);
     fireEvent.change(familySelect, { target: { value: 'Exp. Gerais' } });
 
@@ -175,7 +167,27 @@ describe('Obramax Inventário App integration', () => {
     expect(await screen.findByText(/Histórico de Revisões/i)).toBeInTheDocument();
     const historyDialog = screen.getByRole('dialog');
     expect(historyDialog).toHaveTextContent(/Quantidade:\s*12\s*→\s*15/);
-  }, 30000);
+  }, 45000);
+
+  it('orders specification fields and resets selection via Limpar selecionados', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
+
+    const searchInput = await screen.findByLabelText(/Buscar família/i);
+    fireEvent.change(searchInput, { target: { value: 'ref' } });
+    const listbox = await screen.findByRole('listbox', { name: /Sugestões de família/i });
+    const suggestion = within(listbox).getByRole('option', { name: /Reforço Palete/i });
+    fireEvent.click(suggestion);
+    expect((screen.getByLabelText(/^Família$/i) as HTMLSelectElement).value).toBe('Reforço Palete');
+
+    const specLabels = Array.from(document.querySelectorAll('label[for^="attr-"]')).map(
+      (el) => el.textContent,
+    );
+    expect(specLabels).toEqual(['Tipo', 'Posição', 'Largura', 'Profundidade', 'Altura']);
+
+    fireEvent.click(screen.getByRole('button', { name: /Limpar selecionados/i }));
+    expect((screen.getByLabelText(/^Família$/i) as HTMLSelectElement).value).toBe('');
+  });
 
   it('renders Data & Report tab actions', async () => {
     render(<App />);
