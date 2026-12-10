@@ -94,13 +94,17 @@ describe('Obramax Inventário App integration', () => {
     // Step 3: Select Cinza (0017)
     fireEvent.click(screen.getByRole('button', { name: /Cinza \(0017\)/i }));
 
-    // Step 4: PROCV shows matching items; select the first match if multiple
+    // Step 4: PROCV shows matching items; filter Exp. Gerais by typing substring
+    const productFilterInput = await screen.findByLabelText(/Filtrar produto/i);
+    fireEvent.change(productFilterInput, { target: { value: 'Fundo Liso Decorativo 1100' } });
+
     await waitFor(() => {
       expect(screen.getByText(/008004--0039/i)).toBeInTheDocument();
+      expect(screen.queryByText(/008004--0112/i)).not.toBeInTheDocument();
     });
 
-    const firstMatchRadio = screen.getByDisplayValue('008004--0039');
-    fireEvent.click(firstMatchRadio);
+    // Narrow down to the exact dimension so only 1 item remains
+    fireEvent.change(productFilterInput, { target: { value: 'Fundo Liso Decorativo 1100x300' } });
 
     // Step 5: Quantity and photo
     const quantityInput = screen.getByLabelText(/Quantidade/i);

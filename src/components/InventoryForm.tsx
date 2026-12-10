@@ -105,6 +105,13 @@ function loadDraft(operator: OperatorName): FormDraft | null {
   }
 }
 
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 export function InventoryForm({
   operator,
   catalog,
@@ -114,6 +121,7 @@ export function InventoryForm({
   const initialDraft = useMemo(() => loadDraft(operator), [operator]);
 
   const [familySearch, setFamilySearch] = useState(initialDraft?.familySearch ?? '');
+  const [productSearch, setProductSearch] = useState('');
   const [filter, setFilter] = useState<CatalogFilter>(initialDraft?.filter ?? EMPTY_FILTER);
   const [cestoMode, setCestoMode] = useState<'desmontado' | 'montado'>(
     initialDraft?.cestoMode ?? 'desmontado',
@@ -187,14 +195,9 @@ export function InventoryForm({
   const allFamilies = useMemo(() => getFamilies(catalog), [catalog]);
 
   const filteredFamilies = useMemo(() => {
-    const normalizeSearch = (s: string) =>
-      s
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-    const q = normalizeSearch(familySearch.trim());
+    const q = normalizeSearchText(familySearch.trim());
     if (!q) return allFamilies;
-    return allFamilies.filter((f) => normalizeSearch(f).includes(q));
+    return allFamilies.filter((f) => normalizeSearchText(f).includes(q));
   }, [allFamilies, familySearch]);
 
   const isMountedCesto = filter.Familia === 'Cesto Chapa' && cestoMode === 'montado';
@@ -285,16 +288,29 @@ export function InventoryForm({
     return { base, left, right };
   }, [mountedLookup, selectedMountedIds]);
 
-  const selectedItem = useMemo(() => {
-    if (lookupResult.matches.length === 1) {
-      return lookupResult.matches[0];
+  const displayedMatches = useMemo(() => {
+    const q = normalizeSearchText(productSearch.trim());
+    if (!q || filter.Familia !== 'Exp. Gerais') {
+      return lookupResult.matches;
     }
-    return lookupResult.matches.find((item) => item.id === selectedItemId) ?? null;
-  }, [lookupResult.matches, selectedItemId]);
+    return lookupResult.matches.filter((item) =>
+      normalizeSearchText(
+        `${item.ref_Articulo} ${item.ref_Descripcion} ${item.col_Color}`,
+      ).includes(q),
+    );
+  }, [lookupResult.matches, productSearch, filter.Familia]);
+
+  const selectedItem = useMemo(() => {
+    if (displayedMatches.length === 1) {
+      return displayedMatches[0];
+    }
+    return displayedMatches.find((item) => item.id === selectedItemId) ?? null;
+  }, [displayedMatches, selectedItemId]);
 
   function handleFamilyChange(newFamily: string) {
     setSuccessBanner(null);
     setErrorMsg(null);
+    setProductSearch('');
     setSelectedItemId(null);
     setSelectedMountedIds({ baseId: null, leftId: null, rightId: null });
     if (newFamily !== 'Cesto Chapa') {
@@ -520,6 +536,7 @@ export function InventoryForm({
     setSuccessBanner(null);
     setErrorMsg(null);
     setFamilySearch('');
+    setProductSearch('');
     setFilter(EMPTY_FILTER);
     setCestoMode('desmontado');
     setColorMode('laranja');
@@ -933,7 +950,35 @@ export function InventoryForm({
             </div>
           )}
 
-        {lookupResult.matches.length === 1 && selectedItem && (
+        {!isMountedCesto &&
+          filter.Familia === 'Exp. Gerais' &&
+          lookupResult.matches.length > 0 && (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={productSearch}
+                onChange={(e) => {
+                  setProductSearch(e.target.value);
+                  setSelectedItemId(null);
+                }}
+                placeholder="Filtrar produto por descrição, código ou medida..."
+                aria-label="Filtrar produto"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 text-sm focus:border-[#002855] focus:bg-white focus:outline-none"
+              />
+            </div>
+          )}
+
+        {!isMountedCesto &&
+          filter.Familia === 'Exp. Gerais' &&
+          lookupResult.matches.length > 0 &&
+          displayedMatches.length === 0 && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+              Nenhum produto encontrado para &quot;{productSearch.trim()}&quot;.
+            </p>
+          )}
+
+        {displayedMatches.length === 1 && selectedItem && (
           <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50/50 p-3 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase text-emerald-700">
@@ -952,13 +997,13 @@ export function InventoryForm({
           </div>
         )}
 
-        {lookupResult.matches.length > 1 && (
+        {displayedMatches.length > 1 && (
           <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-600">
-              {lookupResult.matches.length} itens encontrados — toque para selecionar:
+              {displayedMatches.length} itens encontrados — toque para selecionar:
             </p>
             <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
-              {lookupResult.matches.map((item) => {
+              {displayedMatches.map((item) => {
                 const isSelected = selectedItem?.id === item.id;
                 return (
                   <label
