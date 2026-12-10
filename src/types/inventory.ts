@@ -24,7 +24,13 @@ export interface CatalogFilter {
   Posicao: string;
 }
 
-export type ColorMode = 'laranja' | 'cinza' | 'informar';
+export type ColorMode =
+  | 'laranja'
+  | 'cinza'
+  | 'galvanizado'
+  | 'sem_pintura'
+  | 'catalogo'
+  | 'informar';
 
 export interface ColorSelection {
   mode: ColorMode;

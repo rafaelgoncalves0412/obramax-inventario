@@ -139,6 +139,83 @@ export function getAvailableOptions(
 }
 
 /**
+ * Maps a raw catalog `col_Color` code to a structured `ColorSelection` with a friendly label.
+ */
+export function resolveCatalogColorOption(rawColor: string): ColorSelection {
+  const code = rawColor.trim();
+  if (code === '0009') {
+    return { mode: 'laranja', code: '0009', label: 'Laranja' };
+  }
+  if (code === '0017') {
+    return { mode: 'cinza', code: '0017', label: 'Cinza' };
+  }
+  if (code === '0153') {
+    return { mode: 'galvanizado', code: '0153', label: 'Galvanizado' };
+  }
+  if (code === '0') {
+    return { mode: 'sem_pintura', code: '0', label: 'Sem Pintura' };
+  }
+  return { mode: 'catalogo', code, label: code };
+}
+
+const COLOR_SORT_ORDER: Record<string, number> = {
+  '0009': 1,
+  '0017': 2,
+  '0153': 3,
+  '0': 4,
+};
+
+/**
+ * Returns the unique, sorted list of catalog colors actually available for the current filter.
+ */
+export function getAvailableColors(
+  catalog: CatalogItem[],
+  filter: Partial<CatalogFilter>,
+  options?: { isMountedCesto?: boolean },
+): ColorSelection[] {
+  const matchingItems = options?.isMountedCesto
+    ? catalog.filter((item) => {
+        if (item.Familia.trim() !== 'Cesto Chapa') return false;
+        if (filter.Tipo?.trim() && item.Tipo.trim() !== filter.Tipo.trim()) return false;
+        if (filter.Profundidade?.trim() && item.Profundidade.trim() !== filter.Profundidade.trim()) {
+          return false;
+        }
+        if (filter.Altura?.trim() && item.Altura.trim() !== filter.Altura.trim()) return false;
+        if (filter.Largura?.trim()) {
+          const larg = item.Largura.trim();
+          if (larg !== filter.Largura.trim() && larg !== 'NA') return false;
+        }
+        return true;
+      })
+    : (() => {
+        const activeEntries = FILTER_KEYS.flatMap((key) => {
+          const trimmed = filter[key]?.trim();
+          return trimmed ? ([[key, trimmed]] as const) : [];
+        });
+        if (activeEntries.length === 0) return catalog;
+        return catalog.filter((item) =>
+          activeEntries.every(([key, target]) => item[key].trim() === target),
+        );
+      })();
+
+  const seen = new Set<string>();
+  const colors: ColorSelection[] = [];
+  for (const item of matchingItems) {
+    const code = item.col_Color.trim();
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    colors.push(resolveCatalogColorOption(code));
+  }
+
+  return colors.sort((a, b) => {
+    const orderA = COLOR_SORT_ORDER[a.code] ?? 99;
+    const orderB = COLOR_SORT_ORDER[b.code] ?? 99;
+    if (orderA !== orderB) return orderA - orderB;
+    return compareOptionValues(a.code, b.code);
+  });
+}
+
+/**
  * Performs the PROCV-equivalent lookup across all 6 `CatalogFilter` fields and
  * matches `col_Color` against `color.code` (trimmed, case-insensitive).
  * In `informar` mode, falls back to attribute matches when the custom color is absent.

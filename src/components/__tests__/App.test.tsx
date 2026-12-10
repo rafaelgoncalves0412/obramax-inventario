@@ -240,4 +240,37 @@ describe('Obramax Inventário App integration', () => {
     expect(screen.getByLabelText(/Importar e Unificar/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Atualizar Planilha de Produtos/i)).toBeInTheDocument();
   });
+
+  it('shows only floating available colors for selected product (Galvanizado 0153 and Sem Pintura 0)', async () => {
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Carlos/i }));
+
+    const familySelect = await screen.findByLabelText(/^Família$/i);
+    fireEvent.change(familySelect, { target: { value: 'Plano Metalico' } });
+
+    fireEvent.change(screen.getByLabelText(/Tipo/i), { target: { value: 'NA' } });
+    fireEvent.change(screen.getByLabelText(/Posição/i), { target: { value: 'NA' } });
+    fireEvent.change(screen.getByLabelText(/Largura/i), { target: { value: '125' } });
+    fireEvent.change(screen.getByLabelText(/Profundidade/i), { target: { value: '1000' } });
+    fireEvent.change(screen.getByLabelText(/Altura/i), { target: { value: '22' } });
+
+    expect(
+      await screen.findByRole('button', { name: /Galvanizado \(0153\)/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Laranja \(0009\)/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Cinza \(0017\)/i })).not.toBeInTheDocument();
+    expect(await screen.findByText(/008329--0172/i)).toBeInTheDocument();
+
+    fireEvent.change(familySelect, { target: { value: 'Etiq. Carga' } });
+
+    expect(
+      await screen.findByRole('button', { name: /Sem Pintura \(0\)/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Laranja \(0009\)/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Cinza \(0017\)/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Galvanizado \(0153\)/i }),
+    ).not.toBeInTheDocument();
+  });
 });

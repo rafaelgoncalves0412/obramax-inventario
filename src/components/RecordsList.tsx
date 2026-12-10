@@ -114,11 +114,21 @@ export function RecordsList({
         ? { mode: 'laranja', code: '0009', label: 'Laranja' }
         : editColorMode === 'cinza'
           ? { mode: 'cinza', code: '0017', label: 'Cinza' }
-          : {
-              mode: 'informar',
-              code: editCustomColor.trim(),
-              label: editCustomColor.trim(),
-            };
+          : editColorMode === 'galvanizado'
+            ? { mode: 'galvanizado', code: '0153', label: 'Galvanizado' }
+            : editColorMode === 'sem_pintura'
+              ? { mode: 'sem_pintura', code: '0', label: 'Sem Pintura' }
+              : editColorMode === 'catalogo'
+                ? {
+                    mode: 'catalogo',
+                    code: editingRecord.colorCode,
+                    label: editingRecord.colorLabel,
+                  }
+                : {
+                    mode: 'informar',
+                    code: editCustomColor.trim(),
+                    label: editCustomColor.trim(),
+                  };
 
     setSavingRevision(true);
     setEditError(null);
@@ -318,19 +328,27 @@ export function RecordsList({
               <span className="block text-xs font-semibold text-slate-600">
                 Cor
               </span>
-              <div className="grid grid-cols-3 gap-2">
-                {(['laranja', 'cinza', 'informar'] as ColorMode[]).map((mode) => (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    { mode: 'laranja', label: 'Laranja' },
+                    { mode: 'cinza', label: 'Cinza' },
+                    { mode: 'galvanizado', label: 'Galvanizado' },
+                    { mode: 'sem_pintura', label: 'Sem Pintura' },
+                    { mode: 'informar', label: 'Informar' },
+                  ] as { mode: ColorMode; label: string }[]
+                ).map(({ mode, label }) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setEditColorMode(mode)}
-                    className={`min-h-[42px] rounded-xl border-2 text-xs font-bold capitalize ${
+                    className={`min-h-[42px] rounded-xl border-2 px-2 text-xs font-bold ${
                       editColorMode === mode
                         ? 'border-[#002855] bg-blue-50 text-[#002855]'
                         : 'border-slate-200 text-slate-700'
                     }`}
                   >
-                    {mode}
+                    {label}
                   </button>
                 ))}
               </div>

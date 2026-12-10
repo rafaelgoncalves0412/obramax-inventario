@@ -9,6 +9,7 @@ import type {
   OperatorName,
 } from '../types/inventory';
 import {
+  getAvailableColors,
   getAvailableOptions,
   getFamilies,
   lookupCatalogItems,
@@ -81,7 +82,8 @@ interface FormDraft {
   familySearch: string;
   filter: CatalogFilter;
   cestoMode?: 'desmontado' | 'montado';
-  colorMode: ColorMode;
+  colorMode: ColorMode | null;
+  selectedColorCode?: string;
   customColor: string;
   selectedItemId: string | null;
   quantity: string;
@@ -126,7 +128,10 @@ export function InventoryForm({
   const [cestoMode, setCestoMode] = useState<'desmontado' | 'montado'>(
     initialDraft?.cestoMode ?? 'desmontado',
   );
-  const [colorMode, setColorMode] = useState<ColorMode>(initialDraft?.colorMode ?? 'laranja');
+  const [colorMode, setColorMode] = useState<ColorMode | null>(initialDraft?.colorMode ?? null);
+  const [selectedColorCode, setSelectedColorCode] = useState<string>(
+    initialDraft?.selectedColorCode ?? '',
+  );
   const [customColor, setCustomColor] = useState(initialDraft?.customColor ?? '');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(
     initialDraft?.selectedItemId ?? null,
@@ -156,6 +161,7 @@ export function InventoryForm({
         filter,
         cestoMode,
         colorMode,
+        selectedColorCode,
         customColor,
         selectedItemId,
         quantity,
@@ -164,7 +170,17 @@ export function InventoryForm({
     } catch {
       // Ignore storage errors
     }
-  }, [operator, familySearch, filter, cestoMode, colorMode, customColor, selectedItemId, quantity]);
+  }, [
+    operator,
+    familySearch,
+    filter,
+    cestoMode,
+    colorMode,
+    selectedColorCode,
+    customColor,
+    selectedItemId,
+    quantity,
+  ]);
 
   useEffect(() => {
     if (!initialDraft) return;
@@ -237,40 +253,59 @@ export function InventoryForm({
       (isMountedCesto || filter.Posicao),
   );
 
-  const colorSelection: ColorSelection = useMemo(() => {
-    if (colorMode === 'laranja') {
-      return { mode: 'laranja', code: '0009', label: 'Laranja' };
+  const availableColors = useMemo(() => {
+    if (!filter.Familia) {
+      return [] as ColorSelection[];
     }
-    if (colorMode === 'cinza') {
-      return { mode: 'cinza', code: '0017', label: 'Cinza' };
+    return getAvailableColors(catalog, filter, { isMountedCesto });
+  }, [catalog, filter, isMountedCesto]);
+
+  const colorSelection: ColorSelection | null = useMemo(() => {
+    if (colorMode === 'informar') {
+      const trimmed = customColor.trim();
+      return {
+        mode: 'informar',
+        code: trimmed,
+        label: trimmed,
+      };
     }
-    const trimmed = customColor.trim();
-    return {
-      mode: 'informar',
-      code: trimmed,
-      label: trimmed,
-    };
-  }, [colorMode, customColor]);
+
+    if (availableColors.length === 1) {
+      return availableColors[0];
+    }
+
+    if (!colorMode) {
+      return null;
+    }
+
+    return (
+      availableColors.find(
+        (c) =>
+          c.mode === colorMode &&
+          (c.mode !== 'catalogo' || c.code === selectedColorCode),
+      ) ?? null
+    );
+  }, [availableColors, colorMode, selectedColorCode, customColor]);
 
   const lookupResult = useMemo(() => {
-    if (!isFilterComplete || isMountedCesto) {
+    if (!isFilterComplete || isMountedCesto || !colorSelection) {
       return { matches: [] as CatalogItem[], exactColorMatch: false };
     }
-    if (colorMode === 'informar' && !customColor.trim()) {
+    if (colorSelection.mode === 'informar' && !customColor.trim()) {
       return { matches: [] as CatalogItem[], exactColorMatch: false };
     }
     return lookupCatalogItems(catalog, filter, colorSelection);
-  }, [catalog, filter, isFilterComplete, isMountedCesto, colorMode, customColor, colorSelection]);
+  }, [catalog, filter, isFilterComplete, isMountedCesto, customColor, colorSelection]);
 
   const mountedLookup = useMemo(() => {
-    if (!isFilterComplete || !isMountedCesto) {
+    if (!isFilterComplete || !isMountedCesto || !colorSelection) {
       return { bases: [], lefts: [], rights: [] };
     }
-    if (colorMode === 'informar' && !customColor.trim()) {
+    if (colorSelection.mode === 'informar' && !customColor.trim()) {
       return { bases: [], lefts: [], rights: [] };
     }
     return lookupMountedCestoChapa(catalog, filter, colorSelection);
-  }, [catalog, filter, isFilterComplete, isMountedCesto, colorMode, customColor, colorSelection]);
+  }, [catalog, filter, isFilterComplete, isMountedCesto, customColor, colorSelection]);
 
   const selectedMountedParts = useMemo(() => {
     const base =
@@ -438,8 +473,8 @@ export function InventoryForm({
       return;
     }
 
-    if (colorMode === 'informar' && !customColor.trim()) {
-      setErrorMsg('Informe a cor ou código da cor.');
+    if (!colorSelection || (colorSelection.mode === 'informar' && !customColor.trim())) {
+      setErrorMsg('Selecione ou informe a cor antes de registrar.');
       return;
     }
 
@@ -763,50 +798,62 @@ export function InventoryForm({
         <h2 className="text-sm font-bold uppercase tracking-wide text-[#002855]">
           3. Cor
         </h2>
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setColorMode('laranja');
-              setSelectedItemId(null);
-            }}
-            className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition sm:text-sm ${
-              colorMode === 'laranja'
-                ? 'border-[#F37021] bg-orange-50 text-[#c9530d]'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            Laranja (0009)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setColorMode('cinza');
-              setSelectedItemId(null);
-            }}
-            className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition sm:text-sm ${
-              colorMode === 'cinza'
-                ? 'border-[#002855] bg-slate-100 text-[#002855]'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            Cinza (0017)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setColorMode('informar');
-              setSelectedItemId(null);
-            }}
-            className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition sm:text-sm ${
-              colorMode === 'informar'
-                ? 'border-[#002855] bg-blue-50 text-[#002855]'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            Informar
-          </button>
-        </div>
+
+        {!filter.Familia ? (
+          <p className="text-sm text-slate-500">
+            Selecione a família do produto para exibir as cores disponíveis.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {availableColors.map((option) => {
+              const isSelected =
+                colorSelection?.mode === option.mode &&
+                colorSelection?.code === option.code;
+              const buttonText =
+                option.mode === 'catalogo'
+                  ? `Cor ${option.code}`
+                  : `${option.label} (${option.code})`;
+              const activeStyle =
+                option.mode === 'laranja'
+                  ? 'border-[#F37021] bg-orange-50 text-[#c9530d]'
+                  : 'border-[#002855] bg-slate-100 text-[#002855]';
+
+              return (
+                <button
+                  key={option.code}
+                  type="button"
+                  onClick={() => {
+                    setColorMode(option.mode);
+                    setSelectedColorCode(option.code);
+                    setSelectedItemId(null);
+                  }}
+                  className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition sm:text-sm ${
+                    isSelected
+                      ? activeStyle
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  {buttonText}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setColorMode('informar');
+                setSelectedColorCode('');
+                setSelectedItemId(null);
+              }}
+              className={`min-h-[48px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition sm:text-sm ${
+                colorMode === 'informar'
+                  ? 'border-[#002855] bg-blue-50 text-[#002855]'
+                  : 'border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              Informar
+            </button>
+          </div>
+        )}
 
         {colorMode === 'informar' && (
           <div>
@@ -843,6 +890,12 @@ export function InventoryForm({
           </p>
         )}
 
+        {isFilterComplete && colorMode !== 'informar' && !colorSelection && (
+          <p className="text-sm text-slate-500">
+            Selecione uma das cores disponíveis acima para localizar o código.
+          </p>
+        )}
+
         {isFilterComplete && colorMode === 'informar' && !customColor.trim() && (
           <p className="text-sm text-slate-500">
             Informe a cor para buscar os itens correspondentes.
@@ -851,6 +904,7 @@ export function InventoryForm({
 
         {!isMountedCesto &&
           isFilterComplete &&
+          colorSelection &&
           (colorMode !== 'informar' || Boolean(customColor.trim())) &&
           lookupResult.matches.length === 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -861,6 +915,7 @@ export function InventoryForm({
 
         {isMountedCesto &&
           isFilterComplete &&
+          colorSelection &&
           (colorMode !== 'informar' || Boolean(customColor.trim())) && (
             <div className="space-y-3">
               {[
@@ -978,7 +1033,7 @@ export function InventoryForm({
             </p>
           )}
 
-        {displayedMatches.length === 1 && selectedItem && (
+        {displayedMatches.length === 1 && selectedItem && colorSelection && (
           <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50/50 p-3 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase text-emerald-700">

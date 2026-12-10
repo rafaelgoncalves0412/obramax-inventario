@@ -3,12 +3,14 @@ import ExcelJS from 'exceljs';
 import defaultCatalog from '../../data/defaultCatalog.json';
 import type { CatalogFilter, CatalogItem, ColorSelection } from '../../types/inventory';
 import {
+  getAvailableColors,
   getAvailableOptions,
   getFamilies,
   lookupCatalogItems,
   lookupMountedCestoChapa,
   normalizeAttr,
   parseCatalogFromWorkbook,
+  resolveCatalogColorOption,
 } from '../catalogEngine';
 
 const sampleCatalog: CatalogItem[] = [
@@ -409,6 +411,100 @@ describe('catalogEngine', () => {
       });
 
       await expect(parseCatalogFromWorkbook(buffer)).rejects.toThrow(/planilha/i);
+    });
+  });
+
+  describe('resolveCatalogColorOption & getAvailableColors', () => {
+    it('maps known color codes to friendly labels and keeps unknown codes as catalogo', () => {
+      expect(resolveCatalogColorOption('0009')).toEqual({
+        mode: 'laranja',
+        code: '0009',
+        label: 'Laranja',
+      });
+      expect(resolveCatalogColorOption('0017')).toEqual({
+        mode: 'cinza',
+        code: '0017',
+        label: 'Cinza',
+      });
+      expect(resolveCatalogColorOption('0153')).toEqual({
+        mode: 'galvanizado',
+        code: '0153',
+        label: 'Galvanizado',
+      });
+      expect(resolveCatalogColorOption('0')).toEqual({
+        mode: 'sem_pintura',
+        code: '0',
+        label: 'Sem Pintura',
+      });
+      expect(resolveCatalogColorOption('0045')).toEqual({
+        mode: 'catalogo',
+        code: '0045',
+        label: '0045',
+      });
+    });
+
+    it('returns only floating colors that exist for the filtered items', () => {
+      const catalog: CatalogItem[] = [
+        {
+          id: '1',
+          ref_Articulo: 'A1',
+          col_Color: '0009',
+          ref_Descripcion: 'Item Laranja',
+          Familia: 'Longarinas',
+          Largura: '3200',
+          Profundidade: '50',
+          Altura: '120',
+          Tipo: 'Caixa',
+          Posicao: 'Inf',
+        },
+        {
+          id: '2',
+          ref_Articulo: 'A2',
+          col_Color: '0017',
+          ref_Descripcion: 'Item Cinza',
+          Familia: 'Longarinas',
+          Largura: '3200',
+          Profundidade: '50',
+          Altura: '120',
+          Tipo: 'Caixa',
+          Posicao: 'Inf',
+        },
+        {
+          id: '3',
+          ref_Articulo: 'B1',
+          col_Color: '0153',
+          ref_Descripcion: 'Plano Galv',
+          Familia: 'Plano Metalico',
+          Largura: '125',
+          Profundidade: '1000',
+          Altura: '22',
+          Tipo: 'NA',
+          Posicao: 'NA',
+        },
+        {
+          id: '4',
+          ref_Articulo: 'C1',
+          col_Color: '0',
+          ref_Descripcion: 'Etiqueta',
+          Familia: 'Etiq. Carga',
+          Largura: 'NA',
+          Profundidade: 'NA',
+          Altura: 'NA',
+          Tipo: 'NA',
+          Posicao: 'NA',
+        },
+      ];
+
+      expect(getAvailableColors(catalog, { Familia: 'Longarinas' }).map((c) => c.label)).toEqual([
+        'Laranja',
+        'Cinza',
+      ]);
+      expect(getAvailableColors(catalog, { Familia: 'Plano Metalico' }).map((c) => c.label)).toEqual([
+        'Galvanizado',
+      ]);
+      expect(getAvailableColors(catalog, { Familia: 'Etiq. Carga' }).map((c) => c.label)).toEqual([
+        'Sem Pintura',
+      ]);
     });
   });
 });
